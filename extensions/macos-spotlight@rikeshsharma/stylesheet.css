@@ -1,0 +1,121 @@
+/* macOS-style Spotlight.
+ * Same tokens as the clipboard history (docs/PLAN.md): Liquid Glass from Blur my Shell
+ * (bms-popup-blur-target) with a light smoke, hairline rgba(255,255,255,.20),
+ * selection #0a84ff, white text (primary .95, secondary .55). Inter stands in for SF Pro.
+ * Empty, it is a capsule like the macOS 26 search field; results open it downwards.
+ */
+#macosSpotlight .macos-spotlight-panel {
+  border-radius: 28px;
+  background-color: rgba(18, 20, 26, 0.30);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.38);
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 13px;
+  padding: 0;
+}
+#macosSpotlight .macos-spotlight-panel.has-results {
+  border-radius: 24px;
+  background-color: rgba(18, 20, 26, 0.36);
+}
+
+/* search field */
+#macosSpotlight .macos-spotlight-bar {
+  height: 56px;
+  padding: 0 22px 0 18px;
+  spacing: 12px;
+}
+#macosSpotlight .macos-spotlight-bar-icon {
+  icon-size: 22px;
+  color: rgba(255, 255, 255, 0.62);
+}
+#macosSpotlight .macos-spotlight-entry,
+#macosSpotlight .macos-spotlight-entry:focus,
+#macosSpotlight .macos-spotlight-entry:hover {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  font-size: 24px;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.96);
+  caret-color: #0a84ff;
+  selection-background-color: rgba(10, 132, 255, 0.55);
+  selected-color: #ffffff;
+}
+#macosSpotlight .macos-spotlight-entry StLabel.hint-text {
+  color: rgba(255, 255, 255, 0.42);
+}
+#macosSpotlight .macos-spotlight-kind {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.45);
+}
+#macosSpotlight .macos-spotlight-separator {
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+/* results */
+#macosSpotlight .macos-spotlight-list {
+  padding: 4px 10px 10px 10px;
+  spacing: 1px;
+}
+#macosSpotlight .macos-spotlight-section {
+  font-size: 11px;
+  font-weight: bold;
+  color: rgba(255, 255, 255, 0.50);
+  padding: 9px 10px 3px 10px;
+}
+#macosSpotlight .macos-spotlight-list-separator {
+  height: 1px;
+  margin: 6px 10px;
+  background-color: rgba(255, 255, 255, 0.10);
+}
+#macosSpotlight .macos-spotlight-row {
+  border-radius: 9px;
+  padding: 5px 10px;
+  color: rgba(255, 255, 255, 0.95);
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+#macosSpotlight .macos-spotlight-row.top {
+  padding: 7px 10px;
+}
+#macosSpotlight .macos-spotlight-row > StBoxLayout {
+  spacing: 10px;
+}
+#macosSpotlight .macos-spotlight-row:selected {
+  background-color: #0a84ff;
+  color: #ffffff;
+}
+#macosSpotlight .macos-spotlight-row-text {
+  spacing: 8px;
+}
+#macosSpotlight .macos-spotlight-row-title {
+  font-size: 13px;
+}
+#macosSpotlight .macos-spotlight-row.top .macos-spotlight-row-title {
+  font-size: 15px;
+  font-weight: 500;
+}
+#macosSpotlight .macos-spotlight-row-sub {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.50);
+}
+#macosSpotlight .macos-spotlight-row.top .macos-spotlight-row-sub {
+  font-size: 11px;
+  padding-top: 1px;
+}
+#macosSpotlight .macos-spotlight-row:selected .macos-spotlight-row-sub {
+  color: rgba(255, 255, 255, 0.80);
+}
+#macosSpotlight .macos-spotlight-row-hint {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0);
+}
+#macosSpotlight .macos-spotlight-row:selected .macos-spotlight-row-hint {
+  color: rgba(255, 255, 255, 0.75);
+}
+#macosSpotlight .macos-spotlight-icon StIcon {
+  color: rgba(255, 255, 255, 0.85);
+}

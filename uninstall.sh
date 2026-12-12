@@ -41,6 +41,23 @@ EOF
 fi
 dconf reset -f "$CLIP" 2>/dev/null || true
 
+# Spotlight likewise gives Super+Space back to "switch input source".
+SPOT=/org/gnome/shell/extensions/macos-spotlight/
+taken=$(dconf read "${SPOT}input-source-taken" 2>/dev/null || true)
+if [ -n "$taken" ] && [ "$taken" != "@as []" ]; then
+    echo "Giving Super+Space back to input source switching"
+    python3 -I - "$taken" <<'EOF'
+import sys
+from gi.repository import Gio, GLib
+taken = GLib.Variant.parse(GLib.VariantType.new('as'), sys.argv[1], None, None).unpack()
+s = Gio.Settings.new('org.gnome.desktop.wm.keybindings')
+cur = s.get_strv('switch-input-source')
+s.set_strv('switch-input-source', [a for a in taken if a not in cur] + cur)
+Gio.Settings.sync()
+EOF
+fi
+dconf reset -f "$SPOT" 2>/dev/null || true
+
 echo "Removing extensions"
 for uuid in "${UUIDS[@]}"; do rm -rf "${EXT_DIR:?}/$uuid"; echo "  $uuid"; done
 

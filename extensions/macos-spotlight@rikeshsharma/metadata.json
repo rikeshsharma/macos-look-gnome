@@ -1,0 +1,15 @@
+{
+  "uuid": "macos-spotlight@rikeshsharma",
+  "name": "macOS-style Spotlight",
+  "description": "Super+Space opens a centered Liquid Glass search bar over your windows: apps, calculations, settings, files and everything GNOME's search providers find. Enter opens, Ctrl+Enter shows a file in Files, Esc closes.",
+  "shell-version": [
+    "50"
+  ],
+  "session-modes": [
+    "user",
+    "unlock-dialog"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.macos-spotlight",
+  "version": 1,
+  "url": "https://github.com/rikeshsharma/macos-look-gnome"
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.macos-spotlight" path="/org/gnome/shell/extensions/macos-spotlight/">
+    <key name="toggle-spotlight" type="as">
+      <default><![CDATA[['<Super>space']]]></default>
+      <summary>Open Spotlight</summary>
+    </key>
+    <key name="input-source-taken" type="as">
+      <default>[]</default>
+      <summary>Shortcuts removed from switch-input-source, given back on disable</summary>
+    </key>
+  </schema>
+</schemalist>
