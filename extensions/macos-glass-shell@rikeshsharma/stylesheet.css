@@ -1,0 +1,449 @@
+/* macOS-style glass for GNOME Shell 50.
+ *
+ * Tokens (dark mode; see ~/macos-appearance/PLAN.md)
+ *   glass tint   thin rgba(40,40,44,.45) · regular .60 · thick .76
+ *   hairline     1px rgba(255,255,255,.14)      separator rgba(255,255,255,.09)
+ *   fill         rest .09 · hover .15 · press .22 (white on glass)
+ *   shadow       menu 0 8 24 /.30 · panel 0 10 28 /.38 · dialog 0 20 50 /.45
+ *   radius       item 6 · button 7 · menu 11 · module 14 · dock 20 · panel 22
+ *   accent       #0a84ff (systemBlue)
+ *
+ * Every selector starts with #uiGroup (an id) so it outranks GNOME's theme and
+ * blur-my-shell's ".bms-popup-background-dark ... !important" rules; overview rules add
+ * #overviewGroup and dock rules add #dashtodockContainer #dash to beat the id-scoped rules
+ * of blur-my-shell and dash-to-dock.
+ */
+
+/* =====================================================================
+   Menus — dock right-click, panel menus, app menu, sub-menus
+   ===================================================================== */
+#uiGroup .popup-menu-content,
+#uiGroup .candidate-popup-content {
+  padding: 5px !important;
+  border-radius: 11px !important;
+  background: rgba(0, 0, 0, 0.08) !important;  /* liquid glass (pipeline_macos_popup_liquid): light smoke for legibility */
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.30) !important;
+  color: rgba(255, 255, 255, 0.92);
+}
+#uiGroup .popup-menu-item {
+  min-height: 20px;
+  padding: 4px 10px;
+  spacing: 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: normal;
+  color: rgba(255, 255, 255, 0.92);
+}
+#uiGroup .popup-menu-item:hover,
+#uiGroup .popup-menu-item:focus,
+#uiGroup .popup-menu-item:active,
+#uiGroup .popup-menu-item:checked {
+  color: #ffffff !important;
+  background-color: #0a84ff !important;
+  box-shadow: none !important;
+}
+#uiGroup .popup-menu-item:insensitive {
+  color: rgba(255, 255, 255, 0.30);
+}
+#uiGroup .popup-menu-item .popup-menu-icon {
+  icon-size: 16px;
+}
+#uiGroup .popup-menu-ornament {
+  width: 14px;
+}
+#uiGroup .popup-separator-menu-item {
+  padding: 4px 10px;
+  min-height: 0;
+}
+#uiGroup .popup-separator-menu-item .popup-separator-menu-item-separator {
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.10);
+}
+#uiGroup .popup-sub-menu {
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  box-shadow: none !important;
+}
+#uiGroup .popup-menu-boxpointer {
+  -arrow-border-radius: 11px;
+  -arrow-background-color: transparent;
+  -arrow-border-width: 0;
+  -arrow-base: 0;
+  -arrow-rise: 4px;
+}
+
+/* =====================================================================
+   Notification Center + calendar (clock menu)
+   ===================================================================== */
+#uiGroup .popup-menu-content.datemenu-popover {
+  padding: 12px !important;
+  border-radius: 22px !important;
+  background: rgba(0, 0, 0, 0.08) !important;  /* liquid glass (pipeline_macos_popup_liquid): light smoke for legibility */
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38) !important;
+}
+#uiGroup .datemenu-popover .message-list {
+  border-color: rgba(255, 255, 255, 0.09);
+}
+#uiGroup .datemenu-popover .message,
+#uiGroup .datemenu-popover .message:second-in-stack {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.09) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+#uiGroup .datemenu-popover .message:hover,
+#uiGroup .datemenu-popover .message:focus {
+  background: rgba(255, 255, 255, 0.15) !important;
+}
+#uiGroup .datemenu-popover .message-list-placeholder {
+  color: rgba(255, 255, 255, 0.40);
+}
+#uiGroup .datemenu-popover .message-list-controls .message-list-clear-button {
+  border-radius: 7px;
+  padding: 4px 12px;
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
+}
+#uiGroup .datemenu-popover .message-list-controls .message-list-clear-button:hover {
+  background-color: rgba(255, 255, 255, 0.20) !important;
+}
+
+/* calendar + world clocks + weather + events = one style of module */
+#uiGroup .datemenu-popover .datemenu-today-button,
+#uiGroup .datemenu-popover .calendar,
+#uiGroup .datemenu-popover .events-button,
+#uiGroup .datemenu-popover .world-clocks-button,
+#uiGroup .datemenu-popover .weather-button {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.09) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+#uiGroup .datemenu-popover .datemenu-today-button:hover,
+#uiGroup .datemenu-popover .events-button:hover,
+#uiGroup .datemenu-popover .world-clocks-button:hover,
+#uiGroup .datemenu-popover .weather-button:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+}
+#uiGroup .datemenu-popover .calendar {
+  padding: 6px;
+}
+#uiGroup .datemenu-popover .calendar .calendar-day {
+  border-radius: 999px;
+  font-feature-settings: "tnum";
+}
+#uiGroup .datemenu-popover .calendar .calendar-day:hover,
+#uiGroup .datemenu-popover .calendar .calendar-day:focus {
+  background-color: rgba(255, 255, 255, 0.14) !important;
+}
+#uiGroup .datemenu-popover .calendar .calendar-day.calendar-today,
+#uiGroup .datemenu-popover .calendar .calendar-day.calendar-today:selected {
+  color: #ffffff !important;
+  background-color: #0a84ff !important;
+  font-weight: bold;
+}
+#uiGroup .datemenu-popover .calendar .calendar-day:selected {
+  background-color: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+}
+#uiGroup .datemenu-popover .calendar .calendar-month-header .pager-button {
+  border-radius: 999px;
+  background-color: transparent !important;
+}
+#uiGroup .datemenu-popover .calendar .calendar-month-header .pager-button:hover {
+  background-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* =====================================================================
+   Notification banners (top of screen)
+   ===================================================================== */
+#uiGroup .notification-banner,
+#uiGroup .notification-banner:hover,
+#uiGroup .notification-banner:focus {
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.08) !important;  /* liquid glass (pipeline_macos_popup_liquid): light smoke for legibility */
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.30) !important;
+}
+#uiGroup .notification-banner .message {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#uiGroup .notification-banner .notification-button,
+#uiGroup .notification-buttons-bin .notification-button {
+  border-radius: 7px;
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+#uiGroup .notification-banner .notification-button:hover {
+  background-color: rgba(255, 255, 255, 0.20) !important;
+}
+
+/* =====================================================================
+   OSD — volume / brightness / keyboard layout popups
+   ===================================================================== */
+#uiGroup .osd-window {
+  margin-bottom: 120px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.06) !important;  /* liquid glass (pipeline_macos_popup_liquid): light smoke for legibility */
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38) !important;
+  color: #ffffff;
+  font-weight: 600;
+}
+#uiGroup .osd-window StIcon {
+  icon-size: 22px;
+}
+#uiGroup .osd-window .level {
+  height: 6px;
+  -barlevel-height: 6px;
+  -barlevel-background-color: rgba(255, 255, 255, 0.18);
+  -barlevel-active-background-color: #ffffff;
+  -barlevel-overdrive-color: #ff453a;
+  -barlevel-overdrive-separator-width: 0;
+}
+
+/* =====================================================================
+   App switcher (Alt-Tab) and window switcher
+   ===================================================================== */
+#uiGroup .switcher-list {
+  padding: 14px;
+  border-radius: 22px;
+  background: rgba(0, 0, 0, 0.12) !important;  /* liquid glass (pipeline_macos_popup_liquid): light smoke for legibility */
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45) !important;
+}
+#uiGroup .switcher-list .item-box {
+  padding: 8px;
+  border-radius: 14px;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+#uiGroup .switcher-list .item-box:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+#uiGroup .switcher-list .item-box:selected {
+  background-color: rgba(255, 255, 255, 0.18) !important;
+}
+#uiGroup .switcher-list .item-box:outlined {
+  border: none;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.20) !important;
+}
+#uiGroup .switcher-list .separator {
+  background-color: rgba(255, 255, 255, 0.10);
+}
+#uiGroup .switcher-arrow {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* =====================================================================
+   Modal dialogs — log out, power off, auth, run
+   ===================================================================== */
+#uiGroup .modal-dialog {
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.16) !important;  /* liquid glass (pipeline_macos_popup_liquid): light smoke for legibility */
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45) !important;
+  color: rgba(255, 255, 255, 0.92);
+}
+#uiGroup .modal-dialog .modal-dialog-button-box {
+  spacing: 8px;
+  padding: 12px;
+  border-top-width: 0;
+  background: transparent;
+}
+#uiGroup .modal-dialog .modal-dialog-button-box .modal-dialog-button,
+#uiGroup .modal-dialog .modal-dialog-button-box .modal-dialog-button:first-child,
+#uiGroup .modal-dialog .modal-dialog-button-box .modal-dialog-button:last-child {
+  padding: 6px 14px;
+  border-radius: 7px !important;
+  font-weight: 500;
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+#uiGroup .modal-dialog .modal-dialog-button-box .modal-dialog-button:hover {
+  background-color: rgba(255, 255, 255, 0.22) !important;
+}
+#uiGroup .modal-dialog .modal-dialog-button-box .modal-dialog-button:default {
+  background-color: #0a84ff !important;
+}
+#uiGroup .modal-dialog .modal-dialog-button-box .modal-dialog-button:default:hover {
+  background-color: #2b95ff !important;
+}
+#uiGroup .modal-dialog .modal-dialog-button-box .modal-dialog-button.destructive-action {
+  background-color: #ff453a !important;
+}
+#uiGroup .modal-dialog StEntry {
+  border-radius: 7px;
+  background-color: rgba(255, 255, 255, 0.10) !important;
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  box-shadow: none !important;
+}
+#uiGroup .modal-dialog StEntry:focus {
+  border-color: #0a84ff !important;
+}
+
+/* =====================================================================
+   Overview — search field, app grid (Launchpad), folders, workspaces
+   ===================================================================== */
+#uiGroup #overviewGroup .search-entry {
+  width: 22em;
+  padding: 7px 12px;
+  border-radius: 10px;
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  box-shadow: none !important;
+}
+#uiGroup #overviewGroup .search-entry:hover {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+}
+#uiGroup #overviewGroup .search-entry:focus {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(10, 132, 255, 0.85) !important;
+}
+#uiGroup #overviewGroup .search-entry .search-entry-icon {
+  color: rgba(255, 255, 255, 0.55);
+}
+#uiGroup #overviewGroup .search-section-content {
+  border-radius: 16px;
+  background-color: rgba(40, 40, 44, 0.55) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: none !important;
+}
+#uiGroup #overviewGroup .list-search-result:hover,
+#uiGroup #overviewGroup .list-search-result:focus,
+#uiGroup #overviewGroup .list-search-result:selected {
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+#uiGroup #overviewGroup .overview-tile,
+#uiGroup #overviewGroup .grid-search-result {
+  border-radius: 18px;
+}
+#uiGroup #overviewGroup .overview-tile:hover,
+#uiGroup #overviewGroup .overview-tile:focus,
+#uiGroup #overviewGroup .grid-search-result:hover,
+#uiGroup #overviewGroup .grid-search-result:focus,
+#uiGroup #overviewGroup .grid-search-result:selected {
+  background-color: rgba(255, 255, 255, 0.10) !important;
+  box-shadow: none !important;
+}
+#uiGroup #overviewGroup .overview-tile:active,
+#uiGroup #overviewGroup .overview-tile:checked {
+  background-color: rgba(255, 255, 255, 0.18) !important;
+}
+#uiGroup #overviewGroup .overview-tile .overview-icon-label,
+#uiGroup #overviewGroup .app-well-app .overview-icon-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+#uiGroup #overviewGroup .app-folder-dialog {
+  border-radius: 32px;
+  background-color: rgba(40, 40, 44, 0.58) !important;
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45) !important;
+}
+#uiGroup #overviewGroup .app-folder-dialog .folder-name-label {
+  font-weight: 600;
+}
+#uiGroup #overviewGroup .page-indicator .page-indicator-icon {
+  background-color: rgba(255, 255, 255, 0.35);
+}
+#uiGroup #overviewGroup .page-indicator:checked .page-indicator-icon {
+  background-color: #ffffff;
+}
+
+#uiGroup #overviewGroup .workspace-thumbnails .workspace-thumbnail {
+  border-radius: 8px;
+}
+#uiGroup #overviewGroup .workspace-thumbnail-indicator {
+  border: 2px solid #0a84ff;
+  border-radius: 10px;
+}
+#uiGroup #overviewGroup .window-caption {
+  border-radius: 7px;
+  padding: 3px 10px;
+  font-size: 12px;
+  color: #ffffff;
+  background-color: rgba(40, 40, 44, 0.76) !important;
+  border: 1px solid rgba(255, 255, 255, 0.20);
+}
+
+/* =====================================================================
+   Dock (dash-to-dock) — floating glass shelf
+   ===================================================================== */
+#uiGroup #dashtodockContainer .dash-background {
+  border-radius: 20px !important;
+  /* macOS 26 Liquid Glass: Blur my Shell's pipeline_macos_dock_liquid does the
+     work (light blur, natural colour, refraction rim and glare); no frost here,
+     only a thin bright edge */
+  background-color: transparent !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  /* No outer shadow: Dash to Dock clips its slide container to a rectangle
+     (docking.js set_clip), so any shadow spilling past the rounded shelf gets
+     cut into a visible box. An inset highlight stays inside the corners. */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  /* Magnification (extension.js): peak scale of the icon under the pointer,
+     how many icons on each side the effect reaches, and how far icons lift. */
+  -macos-magnify-scale: 1.45;
+  -macos-magnify-range: 2.5;
+  -macos-magnify-lift: 6px;
+}
+/* The floating shadow is a separate layer drawn by extension.js below the dock
+   container, outside Dash to Dock's clip. Tune it here. */
+.macos-dock-shadow {
+  -shadow-offset-x: 0px;
+  -shadow-offset-y: 10px;
+  -shadow-blur: 28px;
+  -shadow-color: rgba(0, 0, 0, 0.38);
+}
+#uiGroup #dashtodockContainer .dash-item-container .app-well-app,
+#uiGroup #dashtodockContainer .dash-item-container .show-apps {
+  border-radius: 12px;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+/* No hover tile: like macOS, the icon itself responds (magnification, extension.js). */
+#uiGroup #dashtodockContainer .dash-item-container .app-well-app:hover .overview-icon,
+#uiGroup #dashtodockContainer .dash-item-container .show-apps:hover .overview-icon,
+#uiGroup #dashtodockContainer #dash .dash-item-container .overview-tile:hover .overview-icon {
+  background-color: transparent !important;
+}
+#uiGroup #dashtodockContainer #dash .dash-item-container .app-well-app.focused .overview-icon,
+#uiGroup #dashtodockContainer #dash .dash-item-container .overview-tile.focused .overview-icon {
+  background-color: transparent !important;
+}
+#uiGroup #dashtodockContainer .dash-separator {
+  width: 1px;
+  margin: 10px 6px;
+  background-color: rgba(255, 255, 255, 0.22);
+}
+
+/* Dock and app-grid name tooltips */
+#uiGroup .dash-label {
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #ffffff;
+  background-color: rgba(40, 40, 44, 0.80) !important;
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* =====================================================================
+   Shared controls inside shell popups
+   ===================================================================== */
+#uiGroup .toggle-switch {
+  color: rgba(255, 255, 255, 0.92);
+}
+#uiGroup .slider {
+  -barlevel-active-background-color: #0a84ff;
+}

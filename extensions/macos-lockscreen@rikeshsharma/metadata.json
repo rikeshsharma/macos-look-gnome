@@ -1,0 +1,15 @@
+{
+  "uuid": "macos-lockscreen@rikeshsharma",
+  "name": "macOS-style Lock & Login Screen",
+  "description": "macOS-style lock and login screens: short date and large clock at the top, avatar, name and password pill at the bottom, unblurred wallpaper.",
+  "shell-version": [
+    "50"
+  ],
+  "session-modes": [
+    "user",
+    "unlock-dialog",
+    "gdm"
+  ],
+  "version": 1,
+  "url": "https://github.com/rikeshsharma/macos-look-gnome"
+}

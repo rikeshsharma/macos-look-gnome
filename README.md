@@ -1,0 +1,127 @@
+# macOS Look for GNOME
+
+Five GNOME Shell extensions, plus matching GTK app styling and blur settings, that give a GNOME desktop the look of macOS 26 (Tahoe): a clear menu bar, a Liquid Glass dock and menus, a Control Center–style Quick Settings panel, a macOS lock screen, and text that turns black or white depending on what's behind it.
+
+![Desktop with the clear menu bar, Liquid Glass dock and desktop icon](docs/screenshots/desktop.png)
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Control Center](docs/screenshots/control-center.png) | ![Notification Center and calendar](docs/screenshots/notification-center.png) |
+| **Control Center**: Quick Settings with rounded tiles, round toggles and wide sliders | **Notification Center**: notifications, media controls and calendar on glass |
+| ![Right-click menu with submenu](docs/screenshots/menu.png) | ![App menu in the top bar](docs/screenshots/top-bar-menu.png) |
+| **Menus**: macOS-style menus with the blue highlight | **App menu**: the focused app's name in bold opens its menu |
+| ![Files with traffic-light buttons and a see-through sidebar](docs/screenshots/files-app.png) | ![Settings with traffic-light buttons and a see-through sidebar](docs/screenshots/settings-app.png) |
+| **Files**: red/yellow/green window buttons and a glass sidebar | **Settings**: the same styling in every GTK 4 app |
+
+**Lock screen**: date and large clock at the top, avatar and password field at the bottom.
+
+![Lock screen](docs/screenshots/lockscreen.png)
+
+**Notification banner** and **dock** in Liquid Glass:
+
+![Notification banner](docs/screenshots/notification.png)
+
+![Dock](docs/screenshots/dock.png)
+
+**Adaptive contrast**: the menu bar text and icons turn white over a dark background and black over a light one.
+
+![Menu bar over a dark background, white text](docs/screenshots/adaptive-contrast-light.png)
+![Menu bar over a light background, black text](docs/screenshots/adaptive-contrast-dark.png)
+
+**Desktop icons**: Finder-style selection, a grey square behind the icon and the name in a blue pill.
+
+![Selected desktop icon](docs/screenshots/desktop-icon.png)
+
+> **Tested on Ubuntu 26.04 with GNOME Shell 50.1 (Wayland, dark mode) only.** Other versions may refuse to load the extensions.
+
+## What's included
+
+| Extension | What it does |
+|---|---|
+| `macos-menubar@rikeshsharma` | Clear top bar: distro logo and the focused app's name in bold on the left, status icons and the date and time on the right |
+| `macos-glass-shell@rikeshsharma` | Glass menus, Notification Center, banners, volume/brightness OSD, app switcher, dialogs, overview and dock |
+| `macos-controlcenter@rikeshsharma` | Quick Settings restyled like the macOS Control Center: rounded tiles, round toggles, wide white sliders |
+| `macos-lockscreen@rikeshsharma` | Lock and login screen: date and large clock at the top, avatar, name and password field at the bottom, sharp wallpaper |
+| `macos-adaptive-contrast@rikeshsharma` | Text and icons go black on light backgrounds and white on dark ones, judged on what is really behind the bar, menus and banners; also switches desktop-icon label colours |
+
+Also included:
+
+- `gtk/`: GTK 3 and GTK 4/libadwaita styling for apps: red/yellow/green window buttons, see-through sidebars, the macOS blue accent, Finder-style desktop icon selection.
+- `settings/`: the Blur my Shell glass settings (dock, menus, menu bar, app windows) and Dash to Dock layout.
+- `extras/kitty.conf`: optional see-through kitty terminal.
+
+## Requirements
+
+- GNOME Shell 50
+- [Blur my Shell](https://extensions.gnome.org/extension/3193/) for the glass blur
+- [Dash to Dock](https://extensions.gnome.org/extension/307/) (or Ubuntu Dock) for the dock
+- Optional: Desktop Icons NG (ding), for the desktop icon styling
+- Dark mode is the main target (`Settings → Appearance → Dark`)
+
+## Install
+
+```sh
+git clone https://github.com/rikeshsharma/macos-look-gnome.git
+cd macos-look-gnome
+./install.sh            # or ./install.sh --no-gtk to leave app styling alone
+```
+
+Then log out and back in.
+
+`install.sh` copies the extensions to `~/.local/share/gnome-shell/extensions`, adds the GTK styling to `~/.config/gtk-{3,4}.0/gtk.css` between marker comments (your own rules are kept), applies the Blur my Shell and Dash to Dock settings, and enables the extensions. Everything it changes is backed up to `~/.local/share/macos-look-gnome/backup`.
+
+### Login screen (optional, needs sudo)
+
+The lock screen works without this. To style the GDM login screen too:
+
+```sh
+sudo ~/.local/share/gnome-shell/extensions/macos-lockscreen@rikeshsharma/install-login-screen.sh [wallpaper.jpg]
+```
+
+It copies the extension and a wallpaper into system folders, because the login screen can't read your home folder. Undo with `uninstall-login-screen.sh` in the same folder.
+
+## Uninstall
+
+```sh
+./uninstall.sh
+```
+
+Removes the extensions and the GTK styling, restores your previous Blur my Shell and Dash to Dock settings, then asks you to log out and back in.
+
+## Development
+
+The adaptive-contrast stylesheet is generated from the other three stylesheets. After editing the menu bar, glass shell or Control Center styles, run:
+
+```sh
+python3 tools/gen-on-light-css.py
+```
+
+Design notes and tokens are in [docs/PLAN.md](docs/PLAN.md).
+
+## License
+
+The code, stylesheets, scripts and settings in this repository are licensed under GPL-2.0-or-later. See [LICENSE](LICENSE).
+
+The licence covers only what this project made. It does not cover the third-party images that appear inside the screenshots (see below).
+
+## Trademarks and image credits
+
+**Not affiliated with Apple.** This is an independent, unofficial project. It is not affiliated with, endorsed by, sponsored by or connected to Apple Inc. in any way.
+
+**Trademarks.** Apple, macOS, Finder and Liquid Glass are trademarks of Apple Inc., registered in the U.S. and other countries. They are used here only to describe the look this project imitates, not to suggest any connection with Apple.
+
+**No Apple material is included.** Every file in this repository was written for this project. It contains no Apple artwork, icons, fonts, wallpapers, logos or code. The menu bar shows your Linux distribution's logo from your icon theme, never the Apple logo.
+
+**Wallpapers in the screenshots.**
+
+- The Monument Valley wallpaper in most screenshots is from macOS Sonoma and is © Apple Inc.
+- The red apple photo in `notification.png` belongs to its photographer.
+- Both are shown only to illustrate how the theme looks. They are **not included in this repository** and are **not covered by this project's licence**.
+- `install.sh` does not download, include or set any wallpaper. Your desktop keeps whatever wallpaper you already use.
+- The optional login-screen installer copies **your own** current wallpaper, or one you choose, into a system folder so the login screen can read it.
+
+**Other third-party content in the screenshots.** App icons (such as Firefox, Chrome, Visual Studio Code, Vim and Ubuntu) and app names belong to their respective owners and appear only because those apps were open when the screenshots were taken.
+
+**Removal requests.** If you own an image shown in a screenshot and want it removed, please open an issue and it will be replaced.

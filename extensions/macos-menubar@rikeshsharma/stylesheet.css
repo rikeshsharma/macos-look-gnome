@@ -1,0 +1,101 @@
+/* macOS-style menu bar.
+ * Anchored on "#panelBox #panel.macos-menubar" so it outranks GNOME's theme and
+ * blur-my-shell's "#panel.transparent-panel { background: transparent !important }".
+ * Grid: 26px bar · 13px text · 15px icons · 6px-radius hover highlights.
+ */
+
+/* ---------- Bar: slim, translucent, hairline at the bottom ---------- */
+#panelBox #panel.macos-menubar,
+#panelBox #panel.macos-menubar.transparent-panel,
+#panelBox #panel.macos-menubar.dark-panel {
+  height: 26px;
+  padding: 0 8px;
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: normal;
+  color: #ffffff;
+  /* macOS 26 (Tahoe): the menu bar has no material at all; the wallpaper shows
+     straight through. Blur my Shell's panel blur is off; text gets a soft shadow. */
+  background: transparent !important;
+  box-shadow: none !important;
+  /* square, edge-to-edge like macOS (blur-my-shell sets an inline radius) */
+  border-radius: 0 !important;
+}
+
+/* ---------- Buttons: no pills, small rounded highlight ---------- */
+#panelBox #panel.macos-menubar .panel-button,
+#panelBox #panel.macos-menubar .panel-button.clock-display {
+  -natural-hpadding: 8px;
+  -minimum-hpadding: 6px;
+  margin: 2px 0;
+  border: none !important;
+  border-radius: 6px;
+  font-weight: normal;
+  color: #ffffff;
+  background: none !important;
+  box-shadow: none !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition-duration: 100ms;
+}
+#panelBox #panel.macos-menubar .panel-button:hover,
+#panelBox #panel.macos-menubar .panel-button:focus,
+#panelBox #panel.macos-menubar .panel-button.clock-display:hover,
+#panelBox #panel.macos-menubar .panel-button.clock-display:focus {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: none !important;
+}
+#panelBox #panel.macos-menubar .panel-button:active,
+#panelBox #panel.macos-menubar .panel-button:checked,
+#panelBox #panel.macos-menubar .panel-button.clock-display:active,
+#panelBox #panel.macos-menubar .panel-button.clock-display:checked {
+  background-color: rgba(255, 255, 255, 0.26) !important;
+  box-shadow: none !important;
+}
+
+/* clock label had its own pill border inside the button */
+#panelBox #panel.macos-menubar .panel-button.clock-display .clock {
+  border: none;
+  padding: 0;
+  font-weight: 500;
+  font-feature-settings: "tnum";
+}
+
+/* ---------- Status icons ---------- */
+#panelBox #panel.macos-menubar .panel-button .system-status-icon {
+  icon-size: 15px;
+  padding: 0 4px;
+  margin: 0;
+  -st-icon-style: symbolic;
+}
+#panelBox #panel.macos-menubar .panel-button .panel-status-indicators-box {
+  spacing: 6px;
+}
+#panelBox #panel.macos-menubar .panel-button .panel-status-indicators-box > .system-status-icon {
+  padding: 0;
+}
+#panelBox #panel.macos-menubar .power-status StLabel {
+  font-weight: 500;
+  font-size: 12px;
+  padding-left: 2px;
+}
+
+/* ---------- Left: logo + bold app name ---------- */
+#panelBox #panel.macos-menubar .panel-button.macos-logo-button {
+  -natural-hpadding: 10px;
+  -minimum-hpadding: 8px;
+}
+#panelBox #panel.macos-menubar .macos-logo {
+  icon-size: 15px;
+  color: #ffffff;
+}
+#panelBox #panel.macos-menubar .panel-button.macos-app-menu {
+  -natural-hpadding: 9px;
+}
+#panelBox #panel.macos-menubar .macos-app-name {
+  font-weight: bold;
+}
+
+/* Popups hang just under the slimmer bar */
+.panel-menu.popup-menu-boxpointer {
+  -arrow-rise: 4px;
+}

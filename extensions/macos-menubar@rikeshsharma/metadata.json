@@ -1,0 +1,10 @@
+{
+  "uuid": "macos-menubar@rikeshsharma",
+  "name": "macOS-style Menu Bar",
+  "description": "Slim translucent top bar: logo and bold app name on the left, status icons and the date and time on the right.",
+  "shell-version": [
+    "50"
+  ],
+  "version": 1,
+  "url": "https://github.com/rikeshsharma/macos-look-gnome"
+}

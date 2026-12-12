@@ -1,0 +1,240 @@
+/* macOS-style lock and login screens.
+   Sizes follow the macOS Tahoe lock screen, scaled for a ~1080p display. */
+
+/* ---- Clock (lock + login) -------------------------------------------- */
+.macos-lock-clock {
+  spacing: 0;
+}
+
+.macos-lock-date {
+  font-family: "SF Pro Display", "Inter Display", "Inter", sans-serif;
+  font-size: 21pt;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.macos-lock-time {
+  font-family: "SF Pro Rounded", "Inter Display", "Inter", sans-serif;
+  font-size: 108pt;
+  font-weight: 700;
+  letter-spacing: -3px;
+  /* Slightly see-through, like the vibrancy on macOS */
+  color: rgba(255, 255, 255, 0.82);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+/* ---- User (lock screen) ---------------------------------------------- */
+.macos-lock .macos-lock-user {
+  spacing: 8px;
+}
+
+.macos-lock .macos-lock-avatar {
+  icon-size: 56px;
+  border-radius: 999px;
+  border: none;
+  /* Default (no picture) avatar: grey disc with a white silhouette */
+  background-gradient-direction: vertical;
+  background-gradient-start: #b3b3b8;
+  background-gradient-end: #8a8a90;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+.macos-lock .macos-lock-avatar.user-avatar {
+  background-gradient-direction: none;
+  background-color: transparent;
+}
+.macos-lock .macos-lock-avatar StIcon {
+  color: #fff;
+  padding: 12px;
+}
+
+.macos-lock .macos-lock-name {
+  font-family: "SF Pro Text", "Inter", sans-serif;
+  font-size: 11pt;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* ---- User (login screen: prompt header and user list) ----------------- */
+.login-dialog.macos-login .user-widget.vertical {
+  spacing: 8px;
+}
+.login-dialog.macos-login .user-widget.vertical .user-icon,
+.login-dialog.macos-login .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item .user-icon {
+  icon-size: 56px;
+  border: none;
+  border-radius: 999px;
+  background-gradient-direction: vertical;
+  background-gradient-start: #b3b3b8;
+  background-gradient-end: #8a8a90;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+.login-dialog.macos-login .user-widget.vertical .user-icon.user-avatar,
+.login-dialog.macos-login .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item .user-icon.user-avatar {
+  background-gradient-direction: none;
+  background-color: transparent;
+}
+.login-dialog.macos-login .user-widget.vertical .user-icon StIcon,
+.login-dialog.macos-login .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item .user-icon StIcon {
+  color: #fff;
+  background-color: transparent;
+  padding: 12px;
+}
+.login-dialog.macos-login .user-widget.vertical .user-widget-label {
+  font-family: "SF Pro Text", "Inter", sans-serif;
+  font-size: 11pt;
+  font-weight: 600;
+  color: #fff;
+  text-align: center;
+  margin: 0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Row of users */
+.login-dialog.macos-login .login-dialog-user-list-view {
+  width: auto;
+  -st-vfade-offset: 0;
+  -st-hfade-offset: 0;
+}
+.login-dialog.macos-login .login-dialog-user-list-view .login-dialog-user-list {
+  margin: 0;
+  spacing: 28px;
+}
+.login-dialog.macos-login .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item,
+.login-dialog.macos-login .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:hover,
+.login-dialog.macos-login .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:active,
+.login-dialog.macos-login .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:selected,
+.login-dialog.macos-login .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus {
+  min-width: 96px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background-color: transparent;
+  box-shadow: none !important;
+  color: #fff;
+}
+.login-dialog.macos-login .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:hover,
+.login-dialog.macos-login .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+/* "Not listed?" as a quiet text link, like macOS "Other…" */
+.login-dialog.macos-login .login-dialog-not-listed-button,
+.login-dialog.macos-login .login-dialog-not-listed-button:hover,
+.login-dialog.macos-login .login-dialog-not-listed-button:focus,
+.login-dialog.macos-login .login-dialog-not-listed-button:active {
+  background-color: transparent;
+  box-shadow: none !important;
+  margin: 4px 0 0 0;
+  padding: 2px 8px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.85);
+}
+.login-dialog.macos-login .login-dialog-not-listed-button:hover,
+.login-dialog.macos-login .login-dialog-not-listed-button:focus {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.login-dialog.macos-login .login-dialog-not-listed-label {
+  font-family: "SF Pro Text", "Inter", sans-serif;
+  font-size: 10pt;
+  font-weight: 500;
+  padding: 0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Back button to the left of the pill (login screen only) */
+.login-dialog.macos-login .login-dialog-button.cancel-button,
+.login-dialog.macos-login .login-dialog-button.cancel-button:hover,
+.login-dialog.macos-login .login-dialog-button.cancel-button:focus,
+.login-dialog.macos-login .login-dialog-button.cancel-button:active {
+  width: 26px;
+  height: 26px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin-right: 8px;
+  border: none;
+  border-radius: 999px;
+  box-shadow: none !important;
+  background-color: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.login-dialog.macos-login .login-dialog-button.cancel-button:hover,
+.login-dialog.macos-login .login-dialog-button.cancel-button:focus {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+.login-dialog.macos-login .login-dialog-button.cancel-button StIcon {
+  icon-size: 14px;
+}
+
+/* ---- Password pill (lock + login) ------------------------------------ */
+/* The placeholder and the real entry must have identical boxes so the
+   cross-fade between them is seamless. */
+.macos-lock .macos-lock-placeholder,
+.macos-lock .login-dialog-prompt-entry,
+.macos-lock .login-dialog-prompt-entry:focus,
+.macos-lock .login-dialog-prompt-entry:hover,
+.macos-lock .login-dialog-prompt-entry:insensitive {
+  width: 172px;
+  min-height: 0;
+  padding: 5px 12px;
+  margin: 0;
+  border: none;
+  border-radius: 999px;
+  box-shadow: none;
+  outline: none;
+  background-color: rgba(255, 255, 255, 0.24);
+  font-family: "SF Pro Text", "Inter", sans-serif;
+  font-size: 10pt;
+  font-weight: 400;
+  color: #fff;
+}
+
+.macos-lock .macos-lock-placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.macos-lock .login-dialog-prompt-entry {
+  caret-color: #fff;
+  selection-background-color: rgba(255, 255, 255, 0.35);
+  selected-color: #fff;
+}
+.macos-lock .login-dialog-prompt-entry:focus {
+  background-color: rgba(255, 255, 255, 0.28);
+}
+.macos-lock .login-dialog-prompt-entry StLabel.hint-text {
+  color: rgba(255, 255, 255, 0.6);
+}
+/* Small eye icon inside the pill */
+.macos-lock .login-dialog-prompt-entry .peek-password {
+  icon-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* GNOME's prompt containers: no extra padding or spacing */
+.macos-lock .login-dialog-prompt-layout {
+  padding: 0;
+  margin: 0;
+  spacing: 6px;
+}
+.login-dialog.macos-login .login-dialog-prompt-layout {
+  spacing: 10px;
+}
+.macos-lock .login-dialog-button-box {
+  spacing: 0;
+}
+
+/* Messages under the pill ("Sorry, that didn't work…", Caps Lock) */
+.macos-lock .login-dialog-message,
+.macos-lock .caps-lock-warning-label {
+  font-family: "SF Pro Text", "Inter", sans-serif;
+  font-size: 9pt;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  padding: 0;
+}
+.macos-lock .login-dialog-message-warning {
+  color: rgba(255, 255, 255, 0.95);
+}

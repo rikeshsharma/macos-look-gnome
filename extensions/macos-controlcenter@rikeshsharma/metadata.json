@@ -1,0 +1,10 @@
+{
+  "uuid": "macos-controlcenter@rikeshsharma",
+  "name": "macOS-style Control Center",
+  "description": "Restyles Quick Settings like the macOS Control Center: frosted panel, rounded tiles, circular toggle icons, chunky white sliders.",
+  "shell-version": [
+    "50"
+  ],
+  "version": 1,
+  "url": "https://github.com/rikeshsharma/macos-look-gnome"
+}

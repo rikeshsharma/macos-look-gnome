@@ -1,0 +1,262 @@
+/* macOS-style Control Center for GNOME Shell 50 Quick Settings.
+ *
+ * Every selector is anchored on ".panel-menu .popup-menu-boxpointer .quick-settings"
+ * so it outranks GNOME's theme AND blur-my-shell's "!important" rules
+ * (.bms-popup-background-dark ...), which otherwise repaint toggles blue.
+ *
+ * Grid (px, not em, so nothing drifts with font scaling):
+ *   panel padding 14 · gaps 10 · module radius 14 · tiles 52 tall
+ *   toggle badge 32 circle · top-row buttons 32 circle · battery pill 32 tall
+ */
+
+/* ---------- Panel: frosted glass, hairline edge, one soft lift shadow.
+   Modules have no outline rings (macOS draws none). ---------- */
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings {
+  padding: 14px !important;
+  border-radius: 24px !important;
+  background-color: rgba(0, 0, 0, 0.08) !important;  /* liquid glass (pipeline_macos_popup_liquid): light smoke for legibility */
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38) !important;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-grid {
+  spacing-rows: 10px;
+  spacing-columns: 10px;
+}
+
+/* ---------- Toggle tiles: one rounded module, never filled blue ---------- */
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle:checked,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle:focus,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle:checked:focus,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu:checked {
+  min-height: 52px;
+  border-radius: 14px !important;
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.09) !important;
+  box-shadow: none !important;
+  border: none !important;
+  transition-duration: 120ms;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle:hover,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle:checked:hover {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle:active,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle:checked:active {
+  background-color: rgba(255, 255, 255, 0.22) !important;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle:focus:hover {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* Tile content: badge + text, vertically centred, same left inset everywhere */
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle > StBoxLayout {
+  spacing: 10px;
+  padding: 0 10px !important;
+}
+
+/* Split toggle (Wi-Fi, Bluetooth, Power Mode, Keyboard):
+   the inner button is transparent; the outer tile draws the module. */
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle:hover,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle:active,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle:focus,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle:checked,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle:checked:hover,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle:checked:active,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle:checked:focus {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 14px 0 0 14px !important;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle:hover,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle:checked:hover {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle > StBoxLayout {
+  padding-right: 0 !important;
+}
+
+/* Chevron: plain grey glyph on the tile, no coloured half, no divider */
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle-separator,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu:checked .quick-toggle-separator {
+  width: 0;
+  background-color: transparent !important;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:focus,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked:focus {
+  min-width: 0;
+  padding: 0 12px 0 6px !important;
+  color: rgba(255, 255, 255, 0.50) !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  border-radius: 0 14px 14px 0 !important;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:hover,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked:hover {
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:active,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked:active {
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button StIcon {
+  icon-size: 12px;
+}
+
+/* Circular icon badge: 16px glyph + 8px padding = 32px circle.
+   It is taller than the two-line label (13px + 11px text = ~31px),
+   so the label never stretches it into an oval. */
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle .quick-toggle-icon {
+  icon-size: 16px;
+  padding: 8px;
+  min-width: 16px;
+  min-height: 16px;
+  border-radius: 999px;
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.16);
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle:checked .quick-toggle-icon {
+  color: #ffffff;
+  background-color: #0a84ff;
+}
+
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle .quick-toggle-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle .quick-toggle-subtitle {
+  font-size: 11px;
+  font-weight: normal;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* ---------- Top row: battery pill + 32px round buttons ---------- */
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item > StBoxLayout {
+  spacing: 10px;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item .icon-button,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item .icon-button:focus {
+  min-width: 16px;
+  min-height: 16px;
+  padding: 8px !important;
+  border-radius: 999px !important;
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.09) !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item .icon-button StIcon {
+  icon-size: 16px;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item .icon-button:hover {
+  background-color: rgba(255, 255, 255, 0.18) !important;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item .icon-button:active {
+  background-color: rgba(255, 255, 255, 0.26) !important;
+}
+
+/* Battery: compact pill the same height as the round buttons */
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item .power-item,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item .power-item:hover,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item .power-item:focus,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item .power-item:insensitive {
+  min-height: 32px;
+  min-width: 0;
+  max-width: none;
+  border-radius: 999px !important;
+  background-color: rgba(255, 255, 255, 0.09) !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item .power-item > StBoxLayout {
+  spacing: 4px;
+  padding: 0 12px 0 8px !important;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item .power-item .quick-toggle-icon {
+  icon-size: 16px;
+  padding: 0;
+  background-color: transparent;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item .power-item .quick-toggle-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ---------- Sliders: Sound / Display modules ---------- */
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-slider,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-slider:hover,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-slider:focus,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-slider:active {
+  padding: 10px 12px 10px 8px;
+  border-radius: 14px !important;
+  background-color: rgba(255, 255, 255, 0.09) !important;
+  box-shadow: none !important;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-slider > StBoxLayout {
+  spacing: 6px;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-slider .icon-button,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-slider .icon-button:hover,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-slider .icon-button:focus {
+  padding: 6px !important;
+  border-radius: 999px !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-slider .icon-button:hover {
+  background-color: rgba(255, 255, 255, 0.09) !important;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-slider .icon-button StIcon {
+  icon-size: 16px;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-slider .slider-bin,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-slider .slider-bin:hover,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-slider .slider-bin:focus {
+  padding: 4px 0;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .slider {
+  color: #ffffff;
+  height: 22px;
+  -barlevel-height: 22px;
+  -barlevel-background-color: rgba(255, 255, 255, 0.16);
+  -barlevel-active-background-color: rgba(255, 255, 255, 0.95);
+  -barlevel-overdrive-color: #ff453a;
+  -barlevel-overdrive-separator-width: 0;
+  -slider-handle-radius: 11px;
+  -slider-handle-border-width: 1px;
+  -slider-handle-border-color: rgba(0, 0, 0, 0.12);
+}
+
+/* ---------- Expanded menus (Wi-Fi list, etc.) ---------- */
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-menu {
+  border-radius: 14px !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-menu .header .icon {
+  icon-size: 18px;
+  padding: 7px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.16);
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-menu .header .icon.active {
+  background-color: #0a84ff;
+  color: #ffffff;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-menu .popup-menu-item {
+  border-radius: 8px;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-menu .popup-menu-item:hover {
+  background-color: rgba(10, 132, 255, 0.85);
+}

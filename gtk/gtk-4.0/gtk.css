@@ -1,0 +1,277 @@
+/* macOS-style traffic-light window buttons (GTK4 / libadwaita)
+   The button itself stays transparent (the headerbar stretches it vertically);
+   the coloured dot is drawn on the fixed-size image inside it. */
+windowcontrols { border-spacing: 8px; }
+windowcontrols > button,
+windowcontrols > button:hover,
+windowcontrols > button:active,
+windowcontrols > button:backdrop {
+  min-width: 14px; min-height: 14px; padding: 0; margin: 0;
+  background: none; border: none; box-shadow: none; outline: none;
+}
+windowcontrols > button > image {
+  min-width: 14px; min-height: 14px; padding: 0; margin: 0;
+  border-radius: 9999px;
+  -gtk-icon-size: 8px;
+  color: transparent;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.18);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+windowcontrols > button.close    > image { background-color: #ff5f57; }
+windowcontrols > button.minimize > image { background-color: #febc2e; }
+windowcontrols > button.maximize > image { background-color: #28c840; }
+windowcontrols:hover > button > image { color: rgba(0,0,0,0.6); }
+windowcontrols > button:active > image { filter: brightness(0.85); }
+/* unfocused window: grey dots, colour returns on hover */
+window:backdrop windowcontrols > button > image { background-color: #5a5a5e; }
+window:backdrop windowcontrols:hover > button.close    > image { background-color: #ff5f57; }
+window:backdrop windowcontrols:hover > button.minimize > image { background-color: #febc2e; }
+window:backdrop windowcontrols:hover > button.maximize > image { background-color: #28c840; }
+
+/* Chrome / Chromium (GTK4 backend, Settings > Appearance > Theme = GTK):
+   Chrome paints its frame buttons from "windowcontrols button.titlebutton.<name>".
+   Same 14px dots so it matches Files and other libadwaita apps. */
+windowcontrols > button.titlebutton {
+  min-width: 14px; min-height: 14px; padding: 0; margin: 0 4px;
+  border-radius: 9999px; border: none; background-image: none;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.18);
+}
+windowcontrols > button.titlebutton.close    { background-color: #ff5f57; }
+windowcontrols > button.titlebutton.minimize { background-color: #febc2e; }
+windowcontrols > button.titlebutton.maximize { background-color: #28c840; }
+windowcontrols > button.titlebutton:backdrop { background-color: #5a5a5e; }
+
+/* =====================================================================
+   macOS-style appearance for GTK4 / libadwaita apps
+   Tokens follow docs/PLAN.md (systemBlue, glass sidebars,
+   hairlines, 6/7/11px radii). Light and dark palettes both defined.
+   ===================================================================== */
+
+/* ---------- Palette ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent-bg-color: #0a84ff;
+    --accent-color: #4aa3ff;
+    --accent-fg-color: #ffffff;
+    --destructive-bg-color: #ff453a; --destructive-color: #ff6961; --destructive-fg-color: #ffffff;
+    --success-bg-color: #32d74b;     --success-color: #32d74b;     --success-fg-color: #ffffff;
+    --warning-bg-color: #ff9f0a;     --warning-color: #ffb340;     --warning-fg-color: rgba(0,0,0,0.85);
+    --error-bg-color: #ff453a;       --error-color: #ff6961;       --error-fg-color: #ffffff;
+
+    --window-bg-color: #1e1e1e;  --window-fg-color: rgba(255,255,255,0.90);
+    --view-bg-color: #1e1e1e;    --view-fg-color: rgba(255,255,255,0.90);
+    --headerbar-bg-color: #2a2a2a; --headerbar-fg-color: rgba(255,255,255,0.90);
+    --headerbar-backdrop-color: #242424;
+    --headerbar-border-color: rgba(255,255,255,0.90);
+    --headerbar-shade-color: rgba(0,0,0,0.45);
+    --sidebar-bg-color: rgba(30,30,34,0.38);        /* liquid glass: blur-my-shell pipeline_macos_window_liquid shows through */
+    --sidebar-backdrop-color: rgba(30,30,34,0.48);
+    --sidebar-fg-color: rgba(255,255,255,0.90);
+    --sidebar-border-color: rgba(0,0,0,0.35);
+    --sidebar-shade-color: rgba(0,0,0,0.25);
+    --secondary-sidebar-bg-color: #252527;
+    --secondary-sidebar-backdrop-color: #222224;
+    --card-bg-color: rgba(255,255,255,0.05);
+    --card-shade-color: rgba(0,0,0,0.30);
+    --popover-bg-color: #2b2b2e;  --popover-fg-color: rgba(255,255,255,0.92);
+    --popover-shade-color: rgba(0,0,0,0.35);
+    --dialog-bg-color: #2b2b2e;   --dialog-fg-color: rgba(255,255,255,0.92);
+    --thumbnail-bg-color: #2b2b2e;
+  }
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --accent-bg-color: #007aff;
+    --accent-color: #0068d9;
+    --accent-fg-color: #ffffff;
+    --destructive-bg-color: #ff3b30; --destructive-color: #d70015;
+    --success-bg-color: #28cd41;     --warning-bg-color: #ff9500;   --error-bg-color: #ff3b30;
+    --window-bg-color: #ffffff;  --window-fg-color: rgba(0,0,0,0.85);
+    --view-bg-color: #ffffff;    --view-fg-color: rgba(0,0,0,0.85);
+    --headerbar-bg-color: #f6f6f6; --headerbar-backdrop-color: #fafafa;
+    --headerbar-shade-color: rgba(0,0,0,0.10);
+    --sidebar-bg-color: rgba(236,236,240,0.50);
+    --sidebar-backdrop-color: rgba(242,242,246,0.58);
+    --sidebar-fg-color: rgba(0,0,0,0.85);
+    --sidebar-border-color: rgba(0,0,0,0.10);
+    --secondary-sidebar-bg-color: #f4f4f6;
+    --card-bg-color: rgba(0,0,0,0.03);
+    --popover-bg-color: #f6f6f6;  --dialog-bg-color: #f6f6f6;
+  }
+}
+
+/* ---------- Glass sidebars (Finder-style source list) ----------
+   GTK has no :has(), so: the window root is transparent, the window's first
+   real child is opaque by default, and only split views (and the toast overlay
+   that wraps them in Files) stay transparent so the sidebar can be glass. */
+window.background.csd:not(.popup):not(.tooltip) { background-color: transparent; }
+/* the first real child of the window is opaque by default ... */
+window.background.csd > dialog-host > widget > widget > *,
+window.background.csd > dialog-host > widget > widget > widget > *,
+window.background.csd > dialog-host > widget > widget > toastoverlay > *,
+window.background.csd > dialog-host > widget > widget > breakpoint-bin > *,
+window.background.csd > dialog-host > widget > widget > widget > widget > *,
+window.background.csd > dialog-host > widget > widget > widget > toastoverlay > *,
+window.background.csd > dialog-host > widget > widget > widget > breakpoint-bin > *,
+window.background.csd > dialog-host > widget > widget > toastoverlay > widget > *,
+window.background.csd > dialog-host > widget > widget > toastoverlay > toastoverlay > *,
+window.background.csd > dialog-host > widget > widget > toastoverlay > breakpoint-bin > *,
+window.background.csd > dialog-host > widget > widget > breakpoint-bin > widget > *,
+window.background.csd > dialog-host > widget > widget > breakpoint-bin > toastoverlay > *,
+window.background.csd > dialog-host > widget > widget > breakpoint-bin > breakpoint-bin > * {
+  background-color: var(--window-bg-color);
+}
+/* ... except wrapper widgets (up to two levels, e.g. Files' shortcut manager +
+   toast overlay) and the split views themselves */
+window.background.csd > dialog-host > widget > widget > widget,
+window.background.csd > dialog-host > widget > widget > toastoverlay,
+window.background.csd > dialog-host > widget > widget > breakpoint-bin,
+window.background.csd > dialog-host > widget > widget > overlay-split-view,
+window.background.csd > dialog-host > widget > widget > navigation-split-view,
+window.background.csd > dialog-host > widget > widget > widget > widget,
+window.background.csd > dialog-host > widget > widget > widget > toastoverlay,
+window.background.csd > dialog-host > widget > widget > widget > breakpoint-bin,
+window.background.csd > dialog-host > widget > widget > widget > overlay-split-view,
+window.background.csd > dialog-host > widget > widget > widget > navigation-split-view,
+window.background.csd > dialog-host > widget > widget > toastoverlay > widget,
+window.background.csd > dialog-host > widget > widget > toastoverlay > toastoverlay,
+window.background.csd > dialog-host > widget > widget > toastoverlay > breakpoint-bin,
+window.background.csd > dialog-host > widget > widget > toastoverlay > overlay-split-view,
+window.background.csd > dialog-host > widget > widget > toastoverlay > navigation-split-view,
+window.background.csd > dialog-host > widget > widget > breakpoint-bin > widget,
+window.background.csd > dialog-host > widget > widget > breakpoint-bin > toastoverlay,
+window.background.csd > dialog-host > widget > widget > breakpoint-bin > breakpoint-bin,
+window.background.csd > dialog-host > widget > widget > breakpoint-bin > overlay-split-view,
+window.background.csd > dialog-host > widget > widget > breakpoint-bin > navigation-split-view,
+window.background.csd > dialog-host > widget > widget > widget > widget > overlay-split-view,
+window.background.csd > dialog-host > widget > widget > widget > widget > navigation-split-view,
+window.background.csd > dialog-host > widget > widget > widget > toastoverlay > overlay-split-view,
+window.background.csd > dialog-host > widget > widget > widget > toastoverlay > navigation-split-view,
+window.background.csd > dialog-host > widget > widget > widget > breakpoint-bin > overlay-split-view,
+window.background.csd > dialog-host > widget > widget > widget > breakpoint-bin > navigation-split-view,
+window.background.csd > dialog-host > widget > widget > toastoverlay > widget > overlay-split-view,
+window.background.csd > dialog-host > widget > widget > toastoverlay > widget > navigation-split-view,
+window.background.csd > dialog-host > widget > widget > toastoverlay > toastoverlay > overlay-split-view,
+window.background.csd > dialog-host > widget > widget > toastoverlay > toastoverlay > navigation-split-view,
+window.background.csd > dialog-host > widget > widget > toastoverlay > breakpoint-bin > overlay-split-view,
+window.background.csd > dialog-host > widget > widget > toastoverlay > breakpoint-bin > navigation-split-view,
+window.background.csd > dialog-host > widget > widget > breakpoint-bin > widget > overlay-split-view,
+window.background.csd > dialog-host > widget > widget > breakpoint-bin > widget > navigation-split-view,
+window.background.csd > dialog-host > widget > widget > breakpoint-bin > toastoverlay > overlay-split-view,
+window.background.csd > dialog-host > widget > widget > breakpoint-bin > toastoverlay > navigation-split-view,
+window.background.csd > dialog-host > widget > widget > breakpoint-bin > breakpoint-bin > overlay-split-view,
+window.background.csd > dialog-host > widget > widget > breakpoint-bin > breakpoint-bin > navigation-split-view {
+  background-color: transparent;
+}
+overlay-split-view > .content-pane,
+navigation-split-view > .content-pane { background-color: var(--window-bg-color); }
+/* collapsed (narrow) split view: the sidebar floats over content, keep it solid */
+overlay-split-view.collapsed > .sidebar-pane { background-color: var(--popover-bg-color); }
+
+.sidebar-pane headerbar,
+.sidebar-pane toolbarview > .top-bar,
+.sidebar-pane toolbarview > .bottom-bar {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* sidebar rows: rounded grey selection like Finder */
+.navigation-sidebar { background: transparent; padding: 6px 8px; }
+.navigation-sidebar > row,
+.navigation-sidebar > listview > row {
+  min-height: 28px;
+  padding: 0 8px;
+  margin: 1px 0;
+  border-radius: 6px;
+}
+.navigation-sidebar > row:hover { background-color: rgba(127,127,127,0.12); }
+.navigation-sidebar > row:selected,
+.navigation-sidebar > row:selected:hover {
+  background-color: rgba(127,127,127,0.26);
+  color: inherit;
+}
+.navigation-sidebar > row:selected image { color: var(--accent-color); }
+
+/* ---------- Title / tool bars: flat, hairline under the bar ---------- */
+headerbar {
+  min-height: 46px;
+  box-shadow: inset 0 -1px rgba(0,0,0,0.25);
+}
+toolbarview > .top-bar.raised headerbar,
+toolbarview > .top-bar headerbar { box-shadow: none; }
+toolbarview > .top-bar.raised { box-shadow: 0 1px rgba(0,0,0,0.30); }
+headerbar .title, windowtitle .title { font-weight: 600; }
+
+/* ---------- Buttons ---------- */
+button { border-radius: 7px; }
+button.suggested-action {
+  background-color: var(--accent-bg-color);
+  color: #ffffff;
+}
+button.suggested-action:hover { background-color: color-mix(in srgb, var(--accent-bg-color) 88%, white); }
+button.destructive-action { background-color: var(--destructive-bg-color); color: #ffffff; }
+button.pill { border-radius: 9999px; }
+button.circular { border-radius: 9999px; }
+
+/* ---------- Entries: rounded, blue focus ring ---------- */
+entry, spinbutton, searchbar > revealer > box entry {
+  border-radius: 7px;
+}
+entry:focus-within, spinbutton:focus-within {
+  outline: 3px solid color-mix(in srgb, var(--accent-bg-color) 55%, transparent);
+  outline-offset: -1px;
+}
+
+/* ---------- Switches / checks / radios: systemBlue ---------- */
+switch:checked { background-color: var(--accent-bg-color); }
+switch > slider { box-shadow: 0 1px 3px rgba(0,0,0,0.35); }
+checkbutton check:checked, checkbutton radio:checked,
+check:checked, radio:checked {
+  background-color: var(--accent-bg-color);
+  color: #ffffff;
+}
+
+/* ---------- Popovers and menus: rounded panel, blue row highlight ---------- */
+popover > contents {
+  border-radius: 11px;
+  padding: 5px;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.10), 0 8px 24px rgba(0,0,0,0.30);
+}
+popover > arrow { background: var(--popover-bg-color); }
+popover.menu > contents { padding: 5px; }
+popover.menu modelbutton {
+  min-height: 24px;
+  padding: 0 10px;
+  border-radius: 6px;
+}
+popover.menu modelbutton:hover,
+popover.menu modelbutton:selected,
+popover.menu modelbutton:focus {
+  background-color: var(--accent-bg-color);
+  color: #ffffff;
+}
+popover.menu modelbutton:hover accelerator,
+popover.menu modelbutton:selected accelerator { color: rgba(255,255,255,0.75); }
+popover.menu separator { margin: 4px 6px; }
+
+/* ---------- Lists, cards, boxed rows ---------- */
+.boxed-list, .card { border-radius: 10px; }
+.boxed-list > row:first-child { border-top-left-radius: 10px; border-top-right-radius: 10px; }
+.boxed-list > row:last-child { border-bottom-left-radius: 10px; border-bottom-right-radius: 10px; }
+list.boxed-list { box-shadow: 0 0 0 1px rgba(255,255,255,0.06); }
+
+/* ---------- Dialogs ---------- */
+dialog.floating sheet, window.dialog.message, dialog.alert sheet {
+  border-radius: 14px;
+}
+
+/* ---------- Tooltips: small dark glass ---------- */
+tooltip, tooltip.background {
+  border-radius: 7px;
+  background-color: rgba(40,40,44,0.92);
+  color: #ffffff;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.10);
+}
+
+/* ---------- Scrollbars: slim, rounded ---------- */
+scrollbar slider { border-radius: 9999px; min-width: 6px; min-height: 6px; }

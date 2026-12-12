@@ -1,0 +1,10 @@
+{
+  "uuid": "macos-glass-shell@rikeshsharma",
+  "name": "macOS-style Glass Shell",
+  "description": "Frosted-glass menus, Notification Center, banners, OSD, app switcher, dialogs, overview and dock, using one set of Apple-style design tokens.",
+  "shell-version": [
+    "50"
+  ],
+  "version": 1,
+  "url": "https://github.com/rikeshsharma/macos-look-gnome"
+}

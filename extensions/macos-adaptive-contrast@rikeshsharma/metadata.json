@@ -1,0 +1,10 @@
+{
+  "uuid": "macos-adaptive-contrast@rikeshsharma",
+  "name": "macOS-style Adaptive Contrast",
+  "description": "Black text and icons on light backgrounds, white on dark, like macOS: the top bar, menus, Control Center, calendar, banners and OSD measure what is really behind them.",
+  "shell-version": [
+    "50"
+  ],
+  "version": 1,
+  "url": "https://github.com/rikeshsharma/macos-look-gnome"
+}
