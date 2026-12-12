@@ -1,7 +1,7 @@
 /* macOS-style menu bar.
  * Anchored on "#panelBox #panel.macos-menubar" so it outranks GNOME's theme and
  * blur-my-shell's "#panel.transparent-panel { background: transparent !important }".
- * Grid: 26px bar · 13px text · 15px icons · 6px-radius hover highlights.
+ * Grid: 26px bar · 14px medium text · 17px icons · 6px-radius hover highlights.
  */
 
 /* ---------- Bar: slim, translucent, hairline at the bottom ---------- */
@@ -11,8 +11,8 @@
   height: 26px;
   padding: 0 8px;
   font-family: "Inter", sans-serif;
-  font-size: 13px;
-  font-weight: normal;
+  font-size: 14px;
+  font-weight: 500;
   color: #ffffff;
   /* macOS 26 (Tahoe): the menu bar has no material at all; the wallpaper shows
      straight through. Blur my Shell's panel blur is off; text gets a soft shadow. */
@@ -34,7 +34,7 @@
   border: 2px solid transparent !important;
   border-width: 2px 0 !important;
   border-radius: 8px;
-  font-weight: normal;
+  font-weight: 500;
   color: #ffffff;
   background: none !important;
   box-shadow: none !important;
@@ -60,13 +60,13 @@
 #panelBox #panel.macos-menubar .panel-button.clock-display .clock {
   border: none;
   padding: 0;
-  font-weight: 500;
+  font-weight: 600;
   font-feature-settings: "tnum";
 }
 
 /* ---------- Status icons ---------- */
 #panelBox #panel.macos-menubar .panel-button .system-status-icon {
-  icon-size: 15px;
+  icon-size: 17px;
   padding: 0 4px;
   margin: 0;
   -st-icon-style: symbolic;
@@ -78,8 +78,8 @@
   padding: 0;
 }
 #panelBox #panel.macos-menubar .power-status StLabel {
-  font-weight: 500;
-  font-size: 12px;
+  font-weight: 600;
+  font-size: 13px;
   padding-left: 2px;
 }
 
@@ -89,14 +89,14 @@
   -minimum-hpadding: 8px;
 }
 #panelBox #panel.macos-menubar .macos-logo {
-  icon-size: 15px;
+  icon-size: 17px;
   color: #ffffff;
 }
 #panelBox #panel.macos-menubar .panel-button.macos-app-menu {
   -natural-hpadding: 9px;
 }
 #panelBox #panel.macos-menubar .macos-app-name {
-  font-weight: bold;
+  font-weight: 800;
 }
 
 /* Popups hang just under the slimmer bar */
