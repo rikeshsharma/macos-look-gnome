@@ -1,0 +1,11 @@
+[Desktop Entry]
+# Gives the Files previewer (sushi, opened with Space) a proper name and icon,
+# so the menu bar says "Quick Look" and the dock shows an icon instead of a gear.
+Type=Application
+Name=Quick Look
+Comment=Preview files from Files with the Space key
+Icon=org.gnome.Loupe
+Exec=/usr/libexec/org.gnome.NautilusPreviewer
+NoDisplay=true
+DBusActivatable=false
+StartupWMClass=org.gnome.NautilusPreviewer

@@ -70,6 +70,15 @@ if [ "$WITH_GTK" = 1 ]; then
     done
 fi
 
+echo "Naming the Files previewer \"Quick Look\""
+if [ -x /usr/libexec/org.gnome.NautilusPreviewer ]; then
+    mkdir -p "$DATA/applications"
+    cp "$SRC/extras/applications/org.gnome.NautilusPreviewer.desktop" "$DATA/applications/"
+    echo "  $DATA/applications/org.gnome.NautilusPreviewer.desktop"
+else
+    warn "Quick Look (Space in Files) needs gnome-sushi: sudo apt install gnome-sushi"
+fi
+
 echo "Adding the macOS cursor and sounds"
 rm -rf "$DATA/sounds/macos-look"
 mkdir -p "$DATA/sounds"

@@ -191,6 +191,9 @@ overlay-split-view.collapsed > .sidebar-pane { background-color: var(--popover-b
   color: inherit;
 }
 .navigation-sidebar > row:selected image { color: var(--accent-color); }
+/* Finder: every sidebar icon is tinted with the accent colour, not only the selected one */
+.nautilus-window .navigation-sidebar > row image,
+.nautilus-window .navigation-sidebar > listview > row image { color: var(--accent-color); }
 
 /* ---------- Title / tool bars: flat, hairline under the bar ---------- */
 headerbar {

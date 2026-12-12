@@ -109,6 +109,7 @@ python3 -I "$SRC/tools/apply-settings.py" revert "$BACKUP"
 
 echo "Removing the macOS cursor and sounds"
 DATA=${XDG_DATA_HOME:-$HOME/.local/share}
+rm -f "$DATA/applications/org.gnome.NautilusPreviewer.desktop"
 rm -rf "$DATA/sounds/macos-look"
 "$SRC/tools/install-cursor.sh" --remove
 

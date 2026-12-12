@@ -85,7 +85,8 @@ Twelve GNOME Shell extensions, plus matching GTK app styling, blur settings, a M
 
 Also included:
 
-- `gtk/`: GTK 3 and GTK 4/libadwaita styling for apps: red/yellow/green window buttons, see-through sidebars, the macOS blue accent, Finder-style desktop icon selection.
+- `gtk/`: GTK 3 and GTK 4/libadwaita styling for apps: red/yellow/green window buttons, see-through sidebars with Finder-blue icons in Files, the macOS blue accent, Finder-style desktop icon selection.
+- `extras/applications/`: names the Files previewer "Quick Look" in the menu bar and dock (Space previews a file in Files; needs `gnome-sushi`).
 - `settings/`: the Blur my Shell glass settings (dock, menus, menu bar, app windows), Dash to Dock layout, and the desktop settings below.
 - `sounds/macos-look/`: a sound theme of Mac-style sounds, made from scratch by `tools/make-sounds.py`: a camera shutter for screenshots, a paper crumple for the Trash, a soft pop for volume, a tink and a boop for alerts, struck glass for notifications and a chime for the charger. Events a Mac makes no sound for (logging in, plugging in a USB stick) are silent; the rest fall back to Yaru.
 - The [macOS cursor theme](https://github.com/ful1e5/apple_cursor) by ful1e5 (GPL-3.0), downloaded by `tools/install-cursor.sh` at a pinned version and checked against its SHA-256.
@@ -182,6 +183,13 @@ Super is in the same place as Cmd on a Mac keyboard, so the Mac shortcuts use it
 - **Sums** such as `2+2`, `sqrt(2)*10`, `15% * 80`, `2^10` or `5!` are answered at once; **Enter** copies the answer. Conversions such as `5 km in miles` or `100 usd in eur` come from GNOME Calculator.
 - Results come from the same search providers as the overview, in the order set in `Settings → Search`; turn a provider off there to hide it from Spotlight too. File results need the file indexer (Localsearch) to have indexed your folders.
 - Super+Space switches keyboard layouts by default. While the extension is on, layouts still switch from the top bar's keyboard menu or the XF86Keyboard key; turning the extension off gives Super+Space back.
+
+## Window buttons in other apps
+
+GTK 3 and GTK 4 apps (Files, Text Editor, gedit, Settings, Quick Look) get the red/yellow/green buttons from `gtk/` with nothing to set. Apps that draw their own title bar need one setting each:
+
+- **Google Chrome:** `Settings → Appearance → Theme → GTK`. The Classic theme and custom colours draw Windows-style buttons.
+- **VS Code** and other Electron apps that use VS Code's title bar: in `settings.json`, set `"window.titleBarStyle": "native"` for traffic lights, and `"window.menuBarVisibility": "toggle"` to hide the menu row like on a Mac (Alt shows it).
 
 ## Uninstall
 
