@@ -1,0 +1,204 @@
+/* macOS-style clipboard history.
+ * Tokens follow docs/PLAN.md: Liquid Glass from Blur my Shell (bms-popup-blur-target)
+ * with a light smoke for legibility, hairline rgba(255,255,255,.20), selection #0a84ff,
+ * white text (primary .95, secondary .60). Inter stands in for SF Pro.
+ */
+#macosClipboard .macos-clipboard-panel {
+  border-radius: 22px;
+  background-color: rgba(18, 20, 26, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.40);
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 13px;
+  padding: 0;
+}
+
+/* search row */
+#macosClipboard .macos-clipboard-search {
+  padding: 14px 18px 12px 18px;
+  spacing: 10px;
+}
+#macosClipboard .macos-clipboard-search-icon {
+  icon-size: 20px;
+  color: rgba(255, 255, 255, 0.60);
+}
+#macosClipboard .macos-clipboard-entry,
+#macosClipboard .macos-clipboard-entry:focus,
+#macosClipboard .macos-clipboard-entry:hover {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  font-size: 20px;
+  color: rgba(255, 255, 255, 0.95);
+  caret-color: #0a84ff;
+  selection-background-color: rgba(10, 132, 255, 0.55);
+  selected-color: #ffffff;
+}
+#macosClipboard .macos-clipboard-entry StLabel.hint-text {
+  color: rgba(255, 255, 255, 0.42);
+}
+#macosClipboard .macos-clipboard-count {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.50);
+}
+#macosClipboard .macos-clipboard-separator {
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+#macosClipboard .macos-clipboard-vseparator {
+  width: 1px;
+  background-color: rgba(255, 255, 255, 0.10);
+}
+
+/* list */
+#macosClipboard .macos-clipboard-scroll {
+  width: 340px;
+}
+#macosClipboard .macos-clipboard-list {
+  padding: 6px 8px 8px 8px;
+  spacing: 1px;
+}
+#macosClipboard .macos-clipboard-section {
+  font-size: 11px;
+  font-weight: bold;
+  color: rgba(255, 255, 255, 0.50);
+  padding: 8px 10px 4px 10px;
+}
+#macosClipboard .macos-clipboard-row {
+  border-radius: 9px;
+  padding: 6px 8px;
+  color: rgba(255, 255, 255, 0.95);
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+#macosClipboard .macos-clipboard-row > StBoxLayout {
+  spacing: 10px;
+}
+#macosClipboard .macos-clipboard-row:selected {
+  background-color: #0a84ff;
+  color: #ffffff;
+}
+#macosClipboard .macos-clipboard-row-title {
+  font-size: 13px;
+}
+#macosClipboard .macos-clipboard-row-sub {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.55);
+  padding-top: 1px;
+}
+#macosClipboard .macos-clipboard-row:selected .macos-clipboard-row-sub {
+  color: rgba(255, 255, 255, 0.80);
+}
+
+/* row thumbnails */
+#macosClipboard .macos-clipboard-thumb {
+  border-radius: 7px;
+  background-color: rgba(255, 255, 255, 0.10);
+  color: rgba(255, 255, 255, 0.80);
+}
+#macosClipboard .macos-clipboard-thumb-link {
+  background-color: rgba(10, 132, 255, 0.30);
+}
+#macosClipboard .macos-clipboard-row:selected .macos-clipboard-thumb {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+#macosClipboard .macos-clipboard-thumb-image {
+  border-radius: 6px;
+  background-size: cover;
+  background-position: center;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* pin / delete: shown on the selected row; the pin stays on pinned rows */
+#macosClipboard .macos-clipboard-row-action {
+  border-radius: 99px;
+  padding: 4px;
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: rgba(255, 255, 255, 0);
+}
+#macosClipboard .macos-clipboard-row-action.pinned {
+  color: rgba(255, 255, 255, 0.55);
+}
+#macosClipboard .macos-clipboard-row:selected .macos-clipboard-row-action {
+  color: rgba(255, 255, 255, 0.85);
+}
+#macosClipboard .macos-clipboard-row:selected .macos-clipboard-row-action:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* empty state */
+#macosClipboard .macos-clipboard-empty {
+  font-size: 15px;
+  font-weight: bold;
+  color: rgba(255, 255, 255, 0.70);
+  padding-top: 120px;
+}
+#macosClipboard .macos-clipboard-empty-sub {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.50);
+  padding-top: 4px;
+}
+
+/* preview */
+#macosClipboard .macos-clipboard-preview {
+  padding: 16px 18px 12px 18px;
+  spacing: 12px;
+}
+#macosClipboard .macos-clipboard-preview-text {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.92);
+}
+#macosClipboard .macos-clipboard-preview-text.link {
+  color: #64b5ff;
+}
+#macosClipboard .macos-clipboard-preview-image {
+  border-radius: 10px;
+  background-size: contain;
+  background-position: center;
+}
+#macosClipboard .macos-clipboard-meta {
+  spacing: 3px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+#macosClipboard .macos-clipboard-meta-key {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.50);
+}
+#macosClipboard .macos-clipboard-meta-value {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* footer */
+#macosClipboard .macos-clipboard-footer {
+  padding: 8px 12px 8px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+#macosClipboard .macos-clipboard-hints {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.45);
+}
+#macosClipboard .macos-clipboard-clear {
+  font-size: 12px;
+  padding: 3px 12px;
+  border-radius: 99px;
+  background-color: rgba(255, 255, 255, 0.10);
+  border: none;
+  box-shadow: none;
+  color: rgba(255, 255, 255, 0.85);
+}
+#macosClipboard .macos-clipboard-clear:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+#macosClipboard .macos-clipboard-clear.armed {
+  background-color: #ff453a;
+  color: #ffffff;
+}

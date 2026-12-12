@@ -44,6 +44,7 @@ JetBrains Mono for code.
 | F | Terminal | kitty.conf | translucent background so app blur shows through |
 | G | Already done | menu bar, Control Center, lock screen, traffic lights | kept, retuned to the shared tokens |
 | H | Desktop widgets | new extension `macos-widgets@rikeshsharma` | calendar, weather, screen time, batteries, resources on the desktop; small/medium/large; drag to move (see §5) |
+| I | Clipboard history | new extension `macos-clipboard@rikeshsharma` | Super+V panel: search, pinned + recent, preview, paste into the previous app (see §6) |
 
 Shell selectors are anchored on `#uiGroup …` / `#panelBox …` so they outrank both the
 GNOME theme and blur-my-shell's `!important` rules (the cause of earlier "blue tile" bugs).
@@ -89,4 +90,21 @@ Batteries and Resources (CPU, memory, Wi-Fi, network speed).
   (MET Norway), °C unless `org.gnome.GWeather4 temperature-unit` says otherwise. Screen Time: recorded by
   the extension (focused app, 10 s ticks, idle > 2 min and locked time not counted). Batteries: UPower over
   D-Bus (UPowerGlib's device list crashes from JS). Resources: `/proc` and NetworkManager every 2 s.
+
+## 6. Clipboard history
+
+`macos-clipboard@rikeshsharma`: a Spotlight-sized panel (760×470, radius 22) opened with Super+V.
+
+- **Glass.** The panel carries Blur my Shell's `bms-popup-blur-target` class, so it gets the same Liquid
+  Glass pipeline as menus, with a light smoke (rgba(18,20,26,.34)) for legibility. Selection #0a84ff.
+- **Recording.** `Meta.Selection` `owner-changed` for the clipboard; text (≤ 200 000 characters), links
+  and images (≤ 15 MB, stored as PNG). The same content copied again moves to the top. Not recorded:
+  whitespace, copies carrying `x-kde-passwordManagerHint`, and copies made while a password manager is
+  focused. Stored in `~/.local/share/macos-clipboard` (folder 0700, files 0600); 100 unpinned items.
+- **Paste.** The item goes back on the clipboard, the panel closes, focus returns to the window it opened
+  over, and a virtual keyboard (created at enable: a new device's first keys get lost) presses Ctrl+V,
+  or Ctrl+Shift+V in terminals.
+- **Shortcut.** Super+V is taken from `org.gnome.shell.keybindings toggle-message-tray` while enabled and
+  given back on disable (and by `uninstall.sh`). The extension also runs in `unlock-dialog` mode so locking
+  the screen does not flip the setting each time.
 

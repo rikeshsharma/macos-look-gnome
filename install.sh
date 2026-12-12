@@ -48,6 +48,7 @@ for d in "$SRC"/extensions/*/; do
     uuid=$(basename "$d")
     rm -rf "${EXT_DIR:?}/$uuid"
     cp -r "$d" "$EXT_DIR/$uuid"
+    if [ -d "$EXT_DIR/$uuid/schemas" ]; then glib-compile-schemas "$EXT_DIR/$uuid/schemas"; fi
     UUIDS+=("$uuid")
     echo "  $uuid"
 done
@@ -88,5 +89,6 @@ Optional extras:
   - login screen: sudo $EXT_DIR/macos-lockscreen@rikeshsharma/install-login-screen.sh
   - kitty terminal: add the lines in extras/kitty.conf to ~/.config/kitty/kitty.conf
   - weather widget: turn on Location Services (Settings → Privacy & Security → Location)
+Super+V now opens the clipboard history; Notifications stay on Super+M.
 Undo everything with ./uninstall.sh
 EOF

@@ -22,13 +22,33 @@ s.set_strv('enabled-extensions', [u for u in s.get_strv('enabled-extensions') if
 Gio.Settings.sync()
 EOF
 
+# The clipboard extension gives Super+V back to Notifications when it is turned off.
+# Do it here too, in case GNOME Shell was not running to do it.
+sleep 1
+CLIP=/org/gnome/shell/extensions/macos-clipboard/
+taken=$(dconf read "${CLIP}message-tray-taken" 2>/dev/null || true)
+if [ -n "$taken" ] && [ "$taken" != "@as []" ]; then
+    echo "Giving Super+V back to Notifications"
+    python3 -I - "$taken" <<'EOF'
+import sys
+from gi.repository import Gio, GLib
+taken = GLib.Variant.parse(GLib.VariantType.new('as'), sys.argv[1], None, None).unpack()
+s = Gio.Settings.new('org.gnome.shell.keybindings')
+tray = s.get_strv('toggle-message-tray')
+s.set_strv('toggle-message-tray', [a for a in taken if a not in tray] + tray)
+Gio.Settings.sync()
+EOF
+fi
+dconf reset -f "$CLIP" 2>/dev/null || true
+
 echo "Removing extensions"
 for uuid in "${UUIDS[@]}"; do rm -rf "${EXT_DIR:?}/$uuid"; echo "  $uuid"; done
 
-echo "Removing widget data (layout, screen time, last weather location)"
-WIDGET_DATA=${XDG_DATA_HOME:-$HOME/.local/share}/macos-widgets
-rm -rf "${WIDGET_DATA:?}"
-echo "  $WIDGET_DATA"
+echo "Removing widget data and clipboard history"
+for d in macos-widgets macos-clipboard; do
+    rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/${d:?}"
+    echo "  ${XDG_DATA_HOME:-$HOME/.local/share}/$d"
+done
 
 echo "Removing GTK 3/4 app styling"
 for v in gtk-3.0 gtk-4.0; do

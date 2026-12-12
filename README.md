@@ -1,6 +1,6 @@
 # macOS Look for GNOME
 
-Six GNOME Shell extensions, plus matching GTK app styling and blur settings, that give a GNOME desktop the look of macOS 26 (Tahoe): a clear menu bar, a Liquid Glass dock and menus, a Control Center–style Quick Settings panel, a macOS lock screen, desktop widgets, and text that turns black or white depending on what's behind it.
+Seven GNOME Shell extensions, plus matching GTK app styling and blur settings, that give a GNOME desktop the look of macOS 26 (Tahoe): a clear menu bar, a Liquid Glass dock and menus, a Control Center–style Quick Settings panel, a macOS lock screen, desktop widgets, a Super+V clipboard history, and text that turns black or white depending on what's behind it.
 
 ![Desktop with the clear menu bar, Liquid Glass dock and desktop icon](docs/screenshots/desktop.png)
 
@@ -34,6 +34,10 @@ Six GNOME Shell extensions, plus matching GTK app styling and blur settings, tha
 
 ![Desktop widgets in small, medium and large sizes](docs/screenshots/widgets.png)
 
+**Clipboard history**: Super+V opens recent text, links and images on Liquid Glass, with search, pinned items and a preview. Enter or a click pastes into the app you were in.
+
+![Clipboard history with an image selected](docs/screenshots/clipboard.png)
+
 **Desktop icons**: Finder-style selection, a grey square behind the icon and the name in a blue pill.
 
 ![Selected desktop icon](docs/screenshots/desktop-icon.png)
@@ -49,6 +53,7 @@ Six GNOME Shell extensions, plus matching GTK app styling and blur settings, tha
 | `macos-controlcenter@rikeshsharma` | Quick Settings restyled like the macOS Control Center: rounded tiles, round toggles, wide white sliders |
 | `macos-lockscreen@rikeshsharma` | Lock and login screen: date and large clock at the top, avatar, name and password field at the bottom, sharp wallpaper |
 | `macos-adaptive-contrast@rikeshsharma` | Text and icons go black on light backgrounds and white on dark ones, judged on what is really behind the bar, menus and banners; also switches desktop-icon label colours |
+| `macos-clipboard@rikeshsharma` | Clipboard history on Super+V: text, links and images, search, pin, preview; Enter or click pastes into the previous app. Stored only on your computer; password-manager copies are skipped |
 | `macos-widgets@rikeshsharma` | Desktop widgets on wallpaper glass: Calendar, Weather, Screen Time, Batteries, Resources (CPU, memory, Wi-Fi, network speed). Drag to move; right-click for Small / Medium / Large or Reset Widgets |
 
 Also included:
@@ -96,13 +101,20 @@ It copies the extension and a wallpaper into system folders, because the login s
 - **Screen Time** is recorded by the extension itself, from the moment it's installed: time in the focused app, not counting idle (2 minutes) or locked time. It stays on your computer.
 - Layout, screen time and the last weather location are kept in `~/.local/share/macos-widgets` (removed by `uninstall.sh`).
 
+## Clipboard history
+
+- **Super+V** opens it. Type to search; **↑/↓** to choose; **Enter** or a click pastes into the app you were in (Ctrl+Shift+V in terminals); **Shift+Enter** only copies; **Esc** closes.
+- **Ctrl+P** or the pin button pins an item: pinned items stay at the top and are never removed by **Clear** or the 100-item limit. **Shift+Delete** or the × button deletes one item.
+- Super+V is GNOME's Notifications shortcut by default. While the extension is on, Notifications stay on **Super+M**; turning the extension off gives Super+V back.
+- **Privacy**: the history is kept only in `~/.local/share/macos-clipboard`, readable by you alone. Copies a password manager marks as secret, or made while a password manager is the focused app (KeePassXC, Bitwarden, 1Password, Secrets, Seahorse and others), are not recorded. `uninstall.sh` deletes the history.
+
 ## Uninstall
 
 ```sh
 ./uninstall.sh
 ```
 
-Removes the extensions, the widgets' saved data and the GTK styling, restores your previous Blur my Shell and Dash to Dock settings, then asks you to log out and back in.
+Removes the extensions, the widgets' saved data, the clipboard history and the GTK styling, gives Super+V back to Notifications, restores your previous Blur my Shell and Dash to Dock settings, then asks you to log out and back in.
 
 ## Development
 

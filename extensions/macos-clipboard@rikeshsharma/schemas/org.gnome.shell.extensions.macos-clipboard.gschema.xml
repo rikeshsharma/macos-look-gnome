@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.macos-clipboard" path="/org/gnome/shell/extensions/macos-clipboard/">
+    <key name="toggle-clipboard" type="as">
+      <default><![CDATA[['<Super>v']]]></default>
+      <summary>Open the clipboard history</summary>
+    </key>
+    <key name="max-items" type="i">
+      <range min="10" max="500"/>
+      <default>100</default>
+      <summary>How many unpinned items to keep</summary>
+    </key>
+    <key name="message-tray-taken" type="as">
+      <default>[]</default>
+      <summary>Shortcuts removed from Notifications (toggle-message-tray), given back on disable</summary>
+    </key>
+  </schema>
+</schemalist>

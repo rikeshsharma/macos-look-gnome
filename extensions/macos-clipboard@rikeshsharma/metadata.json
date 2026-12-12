@@ -1,0 +1,15 @@
+{
+  "uuid": "macos-clipboard@rikeshsharma",
+  "name": "macOS-style Clipboard History",
+  "description": "Super+V opens a glass clipboard history: recent text, links and images, search, pinned items, click or Enter to paste. Kept only on this computer; password-manager copies are skipped.",
+  "shell-version": [
+    "50"
+  ],
+  "session-modes": [
+    "user",
+    "unlock-dialog"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.macos-clipboard",
+  "version": 1,
+  "url": "https://github.com/rikeshsharma/macos-look-gnome"
+}
