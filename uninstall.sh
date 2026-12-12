@@ -58,6 +58,29 @@ EOF
 fi
 dconf reset -f "$SPOT" 2>/dev/null || true
 
+# The shortcuts extension gives Super+H back to Minimize and Super+Q back to Dash to Dock.
+KEYS=/org/gnome/shell/extensions/macos-shortcuts/
+taken=$(dconf read "${KEYS}taken" 2>/dev/null || true)
+if [ -n "$taken" ] && [ "$taken" != "'{}'" ]; then
+    echo "Giving back Super+H (Minimize) and Super+Q (Dash to Dock)"
+    python3 -I - "$taken" <<'EOF'
+import json, sys
+from gi.repository import Gio, GLib
+taken = json.loads(GLib.Variant.parse(GLib.VariantType.new('s'), sys.argv[1], None, None).unpack() or '{}')
+source = Gio.SettingsSchemaSource.get_default()
+for ident, accels in taken.items():
+    schema, key = ident.split(' ')
+    found = source.lookup(schema, True)
+    if not found or not found.has_key(key):
+        continue
+    s = Gio.Settings.new(schema)
+    cur = s.get_strv(key)
+    s.set_strv(key, [a for a in accels if a not in cur] + cur)
+Gio.Settings.sync()
+EOF
+fi
+dconf reset -f "$KEYS" 2>/dev/null || true
+
 echo "Removing extensions"
 for uuid in "${UUIDS[@]}"; do rm -rf "${EXT_DIR:?}/$uuid"; echo "  $uuid"; done
 

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.macos-shortcuts" path="/org/gnome/shell/extensions/macos-shortcuts/">
+    <key name="quit-app" type="as">
+      <default><![CDATA[['<Super>q']]]></default>
+      <summary>Quit the focused app (Cmd+Q)</summary>
+    </key>
+    <key name="close-window" type="as">
+      <default><![CDATA[['<Super>w']]]></default>
+      <summary>Close the focused window (Cmd+W)</summary>
+    </key>
+    <key name="hide-app" type="as">
+      <default><![CDATA[['<Super>h']]]></default>
+      <summary>Hide the focused app's windows (Cmd+H)</summary>
+    </key>
+    <key name="hide-others" type="as">
+      <default><![CDATA[['<Super><Alt>h']]]></default>
+      <summary>Hide the other apps on this desktop (Cmd+Option+H)</summary>
+    </key>
+    <key name="fullscreen-window" type="as">
+      <default><![CDATA[['<Super><Control>f']]]></default>
+      <summary>Toggle full screen (Ctrl+Cmd+F)</summary>
+    </key>
+    <key name="lock-screen" type="as">
+      <default><![CDATA[['<Super><Control>q']]]></default>
+      <summary>Lock the screen (Ctrl+Cmd+Q)</summary>
+    </key>
+    <key name="taken" type="s">
+      <default>'{}'</default>
+      <summary>Shortcuts taken from GNOME and Dash to Dock, as JSON {"schema key": [accels]}; given back on disable</summary>
+    </key>
+  </schema>
+</schemalist>

@@ -90,6 +90,7 @@ Optional extras:
   - kitty terminal: add the lines in extras/kitty.conf to ~/.config/kitty/kitty.conf
   - weather widget: turn on Location Services (Settings → Privacy & Security → Location)
 Super+V now opens the clipboard history; Notifications stay on Super+M.
+Super+Q/W/H now quit, close and hide like Cmd on a Mac (Minimize moves off Super+H).
 Super+Space now opens Spotlight; switch keyboard layouts from the top bar or the XF86Keyboard key.
 Undo everything with ./uninstall.sh
 EOF

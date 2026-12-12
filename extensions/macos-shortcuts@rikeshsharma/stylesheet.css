@@ -1,0 +1,21 @@
+/* macOS-style app switcher (Cmd+Tab): a glass shelf of big icons; only the
+ * selected app shows its name, under its icon. The shelf glass itself comes from
+ * macos-glass-shell's .switcher-list rules. */
+#uiGroup .macos-app-switcher .switcher-list .item-box {
+  padding: 10px 10px 6px 10px;
+  border-radius: 18px;
+}
+#uiGroup .macos-app-switcher .switcher-list .item-box:selected {
+  background-color: rgba(255, 255, 255, 0.20) !important;
+}
+#uiGroup .macos-app-switcher .alt-tab-app {
+  spacing: 4px;
+}
+#uiGroup .macos-app-switcher .alt-tab-app StLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: transparent;
+}
+#uiGroup .macos-app-switcher .item-box:selected .alt-tab-app StLabel {
+  color: rgba(255, 255, 255, 0.95);
+}

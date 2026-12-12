@@ -1,6 +1,6 @@
 # macOS Look for GNOME
 
-Nine GNOME Shell extensions, plus matching GTK app styling and blur settings, that give a GNOME desktop the look of macOS 26 (Tahoe): a clear menu bar, a Liquid Glass dock and menus, a Control Center–style Quick Settings panel, a macOS lock screen, desktop widgets, Mission Control and Launchpad, a Super+Space Spotlight search, a Super+V clipboard history, and text that turns black or white depending on what's behind it.
+Ten GNOME Shell extensions, plus matching GTK app styling and blur settings, that give a GNOME desktop the look of macOS 26 (Tahoe): a clear menu bar, a Liquid Glass dock and menus, a Control Center–style Quick Settings panel, a macOS lock screen, desktop widgets, Mission Control and Launchpad, Cmd-style shortcuts with a macOS app switcher, a Super+Space Spotlight search, a Super+V clipboard history, and text that turns black or white depending on what's behind it.
 
 ![Desktop with the clear menu bar, Liquid Glass dock and desktop icon](docs/screenshots/desktop.png)
 
@@ -46,6 +46,10 @@ Nine GNOME Shell extensions, plus matching GTK app styling and blur settings, th
 
 ![Launchpad over the blurred wallpaper](docs/screenshots/launchpad.png)
 
+**App switcher and Cmd shortcuts**: Super works like Cmd. Super+Tab shows big app icons with the selected app's name; Super+Q quits, Super+W closes, Super+H hides.
+
+![App switcher with large icons and the selected app's name](docs/screenshots/app-switcher.png)
+
 **Spotlight**: Super+Space opens a search bar over your windows, without the full-screen overview. It finds apps, settings, files and folders, and answers sums and conversions as you type.
 
 ![Spotlight search with Top Hit, applications and other results](docs/screenshots/spotlight.png)
@@ -67,6 +71,7 @@ Nine GNOME Shell extensions, plus matching GTK app styling and blur settings, th
 | `macos-adaptive-contrast@rikeshsharma` | Text and icons go black on light backgrounds and white on dark ones, judged on what is really behind the bar, menus and banners; also switches desktop-icon label colours |
 | `macos-clipboard@rikeshsharma` | Clipboard history on Super+V: text, links and images, search, pin, preview; Enter or click pastes into the previous app. Stored only on your computer; password-manager copies are skipped |
 | `macos-mission-control@rikeshsharma` | Mission Control and Launchpad: restyles the overview (windows over the dimmed wallpaper, an always-on Spaces bar, no window icons or search field) and the app grid (blurred wallpaper, zoom-in, small search field, Esc or click to close) |
+| `macos-shortcuts@rikeshsharma` | Cmd-style shortcuts on Super (quit, close, hide, hide others, full screen, lock) and a macOS-style Super+Tab app switcher: big icons, the selected app's name, Q quits and H hides while it's open |
 | `macos-spotlight@rikeshsharma` | Spotlight on Super+Space: a centered glass search bar with Top Hit, Calculator, Applications, System Settings, Documents & Folders and the other GNOME search providers; Enter opens, Ctrl+Enter shows a file in Files |
 | `macos-widgets@rikeshsharma` | Desktop widgets on wallpaper glass: Calendar, Weather, Screen Time, Batteries, Resources (CPU, memory, Wi-Fi, network speed). Drag to move; right-click for Small / Medium / Large or Reset Widgets |
 
@@ -128,6 +133,24 @@ It copies the extension and a wallpaper into system folders, because the login s
 - **Launchpad**: **Super+A** or the dock's apps button. Type to search; **Esc** or a click on empty space goes back to the desktop.
 - Both follow GNOME's own overview, so touchpad gestures and the keyboard work as before; turning the extension off brings back the standard overview.
 
+## Shortcuts
+
+Super is in the same place as Cmd on a Mac keyboard, so the Mac shortcuts use it:
+
+| Mac | Here | Does |
+|---|---|---|
+| Cmd+Tab | **Super+Tab** | App switcher. Keep Super held: **Tab**/**←→** choose, **Q** quits, **H** hides, **W** closes a window, **↓** shows the app's windows |
+| Cmd+\` | **Super+\`** | Next window of the same app |
+| Cmd+Q | **Super+Q** | Quit the app |
+| Cmd+W | **Super+W** | Close the window |
+| Cmd+H | **Super+H** | Hide the app (all its windows) |
+| Cmd+Option+H | **Super+Alt+H** | Hide the other apps |
+| Ctrl+Cmd+F | **Super+Ctrl+F** | Full screen on/off |
+| Ctrl+Cmd+Q | **Super+Ctrl+Q** | Lock the screen |
+| Cmd+Space | **Super+Space** | Spotlight |
+
+- Super+H is GNOME's Minimize and Super+Q shows Dash to Dock's app numbers by default; the extension takes both while it's on and gives them back when it's turned off. Copy, paste and other in-app shortcuts stay on Ctrl.
+
 ## Spotlight
 
 - **Super+Space** opens it over whatever is on screen. Type to search; **↑/↓** or **Tab** to choose; **Enter** or a click opens; **Ctrl+Enter** shows a file in its folder; **Esc** clears the search, a second **Esc** closes.
@@ -141,7 +164,7 @@ It copies the extension and a wallpaper into system folders, because the login s
 ./uninstall.sh
 ```
 
-Removes the extensions, the widgets' saved data, the clipboard history and the GTK styling, gives Super+V back to Notifications and Super+Space back to layout switching, restores your previous Blur my Shell and Dash to Dock settings, then asks you to log out and back in.
+Removes the extensions, the widgets' saved data, the clipboard history and the GTK styling, gives Super+V back to Notifications Super+Space back to layout switching, Super+H back to Minimize and Super+Q back to Dash to Dock, restores your previous Blur my Shell and Dash to Dock settings, then asks you to log out and back in.
 
 ## Development
 

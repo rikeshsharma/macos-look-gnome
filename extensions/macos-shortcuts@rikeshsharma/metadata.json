@@ -1,0 +1,15 @@
+{
+  "uuid": "macos-shortcuts@rikeshsharma",
+  "name": "macOS-style Shortcuts and App Switcher",
+  "description": "Cmd-style shortcuts on Super: Super+Q quit, Super+W close window, Super+H hide, Super+Alt+H hide others, Super+Ctrl+F full screen, Super+Ctrl+Q lock. Super+Tab app switcher with big icons and the selected app's name; Q quits, H hides.",
+  "shell-version": [
+    "50"
+  ],
+  "session-modes": [
+    "user",
+    "unlock-dialog"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.macos-shortcuts",
+  "version": 1,
+  "url": "https://github.com/rikeshsharma/macos-look-gnome"
+}
