@@ -91,6 +91,7 @@ Also included:
 - `sounds/macos-look/`: a sound theme of Mac-style sounds, made from scratch by `tools/make-sounds.py`: a camera shutter for screenshots, a paper crumple for the Trash, a soft pop for volume, a tink and a boop for alerts, struck glass for notifications and a chime for the charger. Events a Mac makes no sound for (logging in, plugging in a USB stick) are silent; the rest fall back to Yaru.
 - The [macOS cursor theme](https://github.com/ful1e5/apple_cursor) by ful1e5 (GPL-3.0), downloaded by `tools/install-cursor.sh` at a pinned version and checked against its SHA-256.
 - The [Inter](https://rsms.me/inter/) font, the closest free match to SF Pro, for the interface and window titles, if it is installed (`sudo apt install fonts-inter`).
+- `extras/plymouth/`: optional Mac-style boot screen (white Ubuntu logo, thin progress bar); see [Boot screen](#boot-screen-optional-needs-sudo).
 - `extras/kitty.conf`: optional see-through kitty terminal.
 
 ## Requirements
@@ -123,6 +124,16 @@ sudo ~/.local/share/gnome-shell/extensions/macos-lockscreen@rikeshsharma/install
 ```
 
 It copies the extension and a wallpaper into system folders, because the login screen can't read your home folder. Without a wallpaper argument, the login screen keeps following your desktop wallpaper: a small user service (`macos-login-wallpaper.service`) copies it over whenever you change it. Undo with `uninstall-login-screen.sh` in the same folder.
+
+### Boot screen (optional, needs sudo)
+
+A Mac-style boot screen: a white Ubuntu logo on black with a thin progress bar that fills as the system starts. If your disk is encrypted, the password field matches it.
+
+```sh
+sudo extras/plymouth/install-boot-screen.sh
+```
+
+It installs a Plymouth theme, makes it the default and rebuilds the initramfs; it shows from the next restart. Undo with `sudo extras/plymouth/uninstall-boot-screen.sh`. The images come from `tools/make-boot-screen.py`.
 
 ## Desktop widgets
 
@@ -221,7 +232,9 @@ The licence covers only what this project made. It does not cover the third-part
 
 **Trademarks.** Apple, macOS, Finder and Liquid Glass are trademarks of Apple Inc., registered in the U.S. and other countries. They are used here only to describe the look this project imitates, not to suggest any connection with Apple.
 
-**No Apple material is included.** Every file in this repository was written for this project. It contains no Apple artwork, icons, fonts, wallpapers, sounds, logos or code. The sounds are synthesized from scratch by `tools/make-sounds.py`. The cursor theme is downloaded from its own third-party project (GPL-3.0), not from Apple. The menu bar shows your Linux distribution's logo from your icon theme, never the Apple logo.
+**No Apple material is included.** Every file in this repository was written for this project, except the Ubuntu logo noted below. It contains no Apple artwork, icons, fonts, wallpapers, sounds, logos or code. The sounds are synthesized from scratch by `tools/make-sounds.py`. The cursor theme is downloaded from its own third-party project (GPL-3.0), not from Apple. The menu bar shows your Linux distribution's logo from your icon theme, never the Apple logo.
+
+**Ubuntu logo.** `extras/plymouth/macos-boot/logo.png` is the Ubuntu "Circle of Friends" from the [Yaru](https://github.com/ubuntu/yaru) icon theme (CC BY-SA 4.0), recoloured white by `tools/make-boot-screen.py`. Ubuntu and the Circle of Friends logo are trademarks of Canonical Ltd.
 
 **Wallpapers in the screenshots.**
 
