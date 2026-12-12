@@ -91,6 +91,7 @@ Also included:
 - `sounds/macos-look/`: a sound theme of Mac-style sounds, made from scratch by `tools/make-sounds.py`: a camera shutter for screenshots, a paper crumple for the Trash, a soft pop for volume, a tink and a boop for alerts, struck glass for notifications and a chime for the charger. Events a Mac makes no sound for (logging in, plugging in a USB stick) are silent; the rest fall back to Yaru.
 - The [macOS cursor theme](https://github.com/ful1e5/apple_cursor) by ful1e5 (GPL-3.0), downloaded by `tools/install-cursor.sh` at a pinned version and checked against its SHA-256.
 - The [Inter](https://rsms.me/inter/) font, the closest free match to SF Pro, for the interface and window titles, if it is installed (`sudo apt install fonts-inter`).
+- `tools/install-status-icons.sh`: Mac-weight menu bar status icons (Wi-Fi, battery, volume, power mode) drawn by `tools/make-status-icons.py` on an 18px grid, installed as a small icon theme that inherits your current one; `--remove` undoes it.
 - `extras/plymouth/`: optional Mac-style boot screen (white Ubuntu logo, thin progress bar); see [Boot screen](#boot-screen-optional-needs-sudo).
 - `extras/kitty.conf`: optional see-through kitty terminal.
 
