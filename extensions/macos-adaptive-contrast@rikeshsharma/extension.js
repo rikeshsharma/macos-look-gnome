@@ -16,9 +16,11 @@
 //            and the switch is flipped, with hysteresis, when that area is light.
 //  popups  : menus, Control Center, calendar, OSD and notification banners are
 //            measured in the first frame of their fade-in, while they are still
-//            invisible, so the class is right before anything shows. That backdrop is
-//            then passed through the surface's glass (Blur my Shell brightness times
-//            the CSS smoke) to predict the background the text will actually sit on.
+//            invisible, so the class is right before anything shows. The backdrop's
+//            luminance times the surface's glass factor predicts the background the
+//            text will actually sit on. A check once it is shown measures the real
+//            background, corrects the class only past a hysteresis band, and
+//            relearns the factor so the next open predicts right.
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GdkPixbuf from 'gi://GdkPixbuf';
@@ -43,21 +45,24 @@ const DING = 'org.gnome.shell.extensions.ding';
 // DING's grid cell and icon sizes per icon-size (ding@rastersoft.com/app/enums.js)
 const DING_CELL = {tiny: [70, 80, 36], small: [90, 90, 48], standard: [120, 106, 64], large: [130, 138, 96]};    // after the fade-in (popups 150 ms, banners 200 ms)
 
-// Final-background factor of each glass surface: Blur my Shell's pipeline
-// brightness (pipeline_macos_popup_liquid: 0.72) times (1 - CSS smoke alpha).
-const POPUP_GLASS = 0.72 * (1 - 0.08);
-const OSD_GLASS = 0.72 * (1 - 0.06);
+// Glass factor of a surface: final background luminance / backdrop luminance
+// (both linear). Blur my Shell's liquid glass (brightness 0.72 plus refraction
+// shadows), the CSS smoke and the tiles darken far more than brightness x smoke
+// suggests: under the Control Center a sky of luminance 0.40 ends up at ~0.09.
+// The old model (sRGB x 0.72 x 0.92) predicted ~0.18 there, right on the
+// crossover, so Quick Settings opened with black text and flipped to white 450 ms
+// later. This is the measured default; each check refines it per surface.
+const DEFAULT_GLASS = 0.22;
+const MIN_BACKDROP = 0.02;       // too dark to learn a factor from
 
 function linear(c) {
     c /= 255;
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 }
 
-// Median relative luminance of a stage area, after scaling the sRGB values by
-// `glass` (1 = as captured).
-async function measure(x, y, w, h, glass = 1) {
-    const values = await samples(x, y, w, h, glass);
-    return median(values);
+// Median relative luminance of a stage area.
+async function measure(x, y, w, h) {
+    return median(await samples(x, y, w, h));
 }
 
 function median(values) {
@@ -67,7 +72,7 @@ function median(values) {
     return values[values.length >> 1];
 }
 
-async function samples(x, y, w, h, glass = 1) {
+async function samples(x, y, w, h) {
     const stage = global.stage;
     x = Math.max(0, Math.floor(x));
     y = Math.max(0, Math.floor(y));
@@ -91,9 +96,9 @@ async function samples(x, y, w, h, glass = 1) {
     for (let j = 0; j < ph; j += step) {
         for (let i = 0; i < pw; i += step) {
             const o = j * stride + i * n;
-            values.push(0.2126 * linear(px[o] * glass) +
-                        0.7152 * linear(px[o + 1] * glass) +
-                        0.0722 * linear(px[o + 2] * glass));
+            values.push(0.2126 * linear(px[o]) +
+                        0.7152 * linear(px[o + 1]) +
+                        0.0722 * linear(px[o + 2]));
         }
     }
     return values;
@@ -120,6 +125,7 @@ export default class MacAdaptiveContrast extends Extension {
         this._injections = new InjectionManager();
         this._signals = [];
         this._busyBar = false;
+        this._glass = new Map();     // surface key -> learned glass factor
 
         // ---- top bar ----
         const resample = () => this._sampleBar();
@@ -157,7 +163,7 @@ export default class MacAdaptiveContrast extends Extension {
                 const wasOpen = this.isOpen;
                 original.apply(this, args);
                 if (!wasOpen && this.isOpen && this.box)
-                    self._samplePopup(this.box, this.box, POPUP_GLASS);
+                    self._samplePopup(this.box, this.box);
             });
 
         // ---- volume / brightness OSD ----
@@ -166,7 +172,7 @@ export default class MacAdaptiveContrast extends Extension {
                 const wasVisible = this.visible;
                 original.apply(this, args);
                 if (!wasVisible && this.visible && this._hbox)
-                    self._samplePopup(this._hbox, this._hbox, OSD_GLASS);
+                    self._samplePopup(this._hbox, this._hbox, 'osd');
             });
 
         // ---- notification banners ----
@@ -282,56 +288,67 @@ export default class MacAdaptiveContrast extends Extension {
     }
 
     // `target` gets the class. First a prediction, made in the first frames of the
-    // fade-in while the surface is still (nearly) invisible: the backdrop seen through
-    // the surface's glass. Then, once it is fully shown, a check of the real final
-    // background (text is a small minority, so the median is the background); the
-    // check only matters if the glass model was off, which is rare.
-    _samplePopup(target, area, glass) {
-        this._predict(target, () => {
+    // fade-in while the surface is still (nearly) invisible: the backdrop luminance
+    // times the surface's glass factor. Then, once it is fully shown, a check of the
+    // real final background (text is a small minority, so the median is the
+    // background), which corrects the class only past the hysteresis band and
+    // teaches the factor for next time.
+    _samplePopup(target, area, kind = 'popup') {
+        this._predict(target, kind, () => {
             const [x, y] = area.get_transformed_position();
             const [w, h] = area.get_transformed_size();
             return [x, y, w, h];
-        }, glass);
+        });
     }
 
     // Banners slide down from above the screen; measure where they will come to rest
     // (the banner bin's final y is 0 inside the message tray).
     _sampleBanner(tray, bin, banner) {
-        this._predict(banner, () => {
+        this._predict(banner, 'banner', () => {
             const [tx, ty] = tray.get_transformed_position();
             return [tx + bin.x, ty, bin.width, banner.height];
-        }, POPUP_GLASS, () => {
+        }, () => {
             const [x, y] = banner.get_transformed_position();
             const [w, h] = banner.get_transformed_size();
             return [x, y, w, h];
         });
     }
 
-    _predict(target, rectFn, glass, finalRectFn = rectFn, tries = 0) {
+    // One factor per kind of surface: the Control Center, the calendar and app menus
+    // carry different CSS, so they are told apart by their style classes.
+    _glassKey(target, kind) {
+        const classes = (target.style_class ?? '').split(/\s+/)
+            .filter(c => c && c !== LIGHT).sort().join('.');
+        return `${kind}:${classes}`;
+    }
+
+    _predict(target, kind, rectFn, finalRectFn = rectFn, tries = 0) {
         beforeNextFrame(async () => {
+            const key = this._glassKey(target, kind);
+            let backdrop = null;
             try {
                 if (!this._alive || !target.get_stage())
                     return;
                 const r = rectFn();
                 if (r.some(v => !Number.isFinite(v)) || r[2] < 4 || r[3] < 4) {
                     if (tries < 6)   // not allocated yet: try on the next frame
-                        this._predict(target, rectFn, glass, finalRectFn, tries + 1);
+                        this._predict(target, kind, rectFn, finalRectFn, tries + 1);
                     return;
                 }
-                const lum = await measure(...r, glass);
-                if (this._alive && lum !== null)
-                    setLight(target, lum > CROSSOVER);
+                backdrop = await measure(...r);
+                if (this._alive && backdrop !== null)
+                    setLight(target, backdrop * (this._glass.get(key) ?? DEFAULT_GLASS) > CROSSOVER);
             } catch (e) {
                 console.debug(`macos-adaptive-contrast: prediction failed: ${e}`);
             }
             GLib.timeout_add(GLib.PRIORITY_DEFAULT, CHECK_DELAY_MS, () => {
-                this._check(target, finalRectFn);
+                this._check(target, finalRectFn, key, backdrop);
                 return GLib.SOURCE_REMOVE;
             });
         });
     }
 
-    async _check(target, rectFn) {
+    async _check(target, rectFn, key, backdrop) {
         try {
             if (!this._alive || !target.get_stage() || !target.mapped)
                 return;
@@ -339,8 +356,20 @@ export default class MacAdaptiveContrast extends Extension {
             if (r.some(v => !Number.isFinite(v)))
                 return;
             const lum = await measure(...r);
-            if (this._alive && lum !== null)
-                setLight(target, lum > CROSSOVER);
+            if (!this._alive || lum === null)
+                return;
+            if (backdrop !== null && backdrop > MIN_BACKDROP) {
+                const learned = Math.min(1, Math.max(0.05, lum / backdrop));
+                const old = this._glass.get(key) ?? DEFAULT_GLASS;
+                this._glass.set(key, (old + learned) / 2);
+            }
+            // Same hysteresis as the bar: a background near the crossover keeps the
+            // predicted class instead of flipping it in front of the user.
+            const light = target.has_style_class_name(LIGHT);
+            if (!light && lum > BAR_TO_LIGHT)
+                setLight(target, true);
+            else if (light && lum < BAR_TO_DARK)
+                setLight(target, false);
         } catch (e) {
             console.debug(`macos-adaptive-contrast: check failed: ${e}`);
         }
@@ -358,6 +387,7 @@ export default class MacAdaptiveContrast extends Extension {
         this._barTimer = 0;
         this._bg = null;
         this._ding = null;   // dark-text-in-labels keeps its last value
+        this._glass = null;
         Main.panel?.remove_style_class_name(LIGHT);
     }
 }
