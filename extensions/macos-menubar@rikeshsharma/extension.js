@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // macOS-style menu bar for GNOME Shell 50.
-//  left : distro logo (opens Activities) + bold name of the focused app (app menu)
+//  left : distro logo (system menu, like the Apple menu) + bold name of the focused app (app menu)
 //  right: status icons, then the date and time at the far right
 // Everything is undone in disable().
 import Clutter from 'gi://Clutter';
@@ -14,6 +14,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
 
 const LOGO = 'distributor-logo-symbolic';
 
@@ -46,6 +47,100 @@ function logoIcon() {
     }
     return new Gio.ThemedIcon({name: 'start-here-symbolic'});
 }
+
+// Open the first of these .desktop ids that is installed, else run the fallback command.
+function launch(ids, fallback) {
+    const appSys = Shell.AppSystem.get_default();
+    for (const id of ids) {
+        const app = appSys.lookup_app(id);
+        if (app) {
+            app.activate();
+            return;
+        }
+    }
+    if (fallback) {
+        try {
+            GLib.spawn_command_line_async(fallback);
+        } catch (e) {
+            logError(e, 'macos-menubar');
+        }
+    }
+}
+
+// The logo's menu, laid out like the macOS Apple menu.
+const LogoMenuButton = GObject.registerClass(
+class LogoMenuButton extends PanelMenu.Button {
+    _init() {
+        super._init(0.0, 'macOS System Menu');
+        this.add_style_class_name('macos-logo-button');
+        this._logo = new St.Icon({
+            gicon: logoIcon(),
+            style_class: 'macos-logo',
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        this.add_child(this._logo);
+
+        const sys = SystemActions.getDefault();
+        const run = fn => () => {
+            try {
+                fn();
+            } catch (e) {
+                logError(e, 'macos-menubar');
+            }
+        };
+        const sep = () => this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+
+        this.menu.addAction('About This Computer',
+            run(() => launch(['gnome-about-panel.desktop'], 'gnome-control-center system about')));
+        sep();
+        this.menu.addAction('System Settings…',
+            run(() => launch(['org.gnome.Settings.desktop'], 'gnome-control-center')));
+        this._store = this.menu.addAction('App Store…',
+            run(() => launch(['snap-store_snap-store.desktop', 'org.gnome.Software.desktop'], null)));
+        sep();
+        this._forceQuit = this.menu.addAction('Force Quit', run(() => {
+            // like macOS Force Quit: kill the app without asking it to save
+            for (const w of this._app?.get_windows() ?? [])
+                w.kill();
+        }));
+        this._forceSep = new PopupMenu.PopupSeparatorMenuItem();
+        this.menu.addMenuItem(this._forceSep);
+        this._sleep = this.menu.addAction('Sleep', run(() => sys.activateSuspend()));
+        // Restart and Shut Down ask first, in GNOME's own end-session dialog
+        this._restart = this.menu.addAction('Restart…', run(() => sys.activateRestart()));
+        this._powerOff = this.menu.addAction('Shut Down…', run(() => sys.activatePowerOff()));
+        sep();
+        this._lock = this.menu.addAction('Lock Screen', run(() => sys.activateLockScreen()));
+        this._logout = this.menu.addAction('Log Out', run(() => sys.activateLogout()));
+
+        this.menu.connect('open-state-changed', (_m, open) => {
+            if (open)
+                this._sync(sys);
+        });
+        this._sync(sys);
+    }
+
+    setIcon(icon) {
+        this._logo.gicon = icon;
+    }
+
+    _sync(sys) {
+        const appSys = Shell.AppSystem.get_default();
+        this._store.visible = ['snap-store_snap-store.desktop', 'org.gnome.Software.desktop']
+            .some(id => appSys.lookup_app(id));
+        this._app = Main.overview.visible ? null : Shell.WindowTracker.get_default().focus_app;
+        this._forceQuit.visible = this._forceSep.visible = !!this._app;
+        if (this._app)
+            this._forceQuit.label.text = `Force Quit ${this._app.get_name()}`;
+        this._sleep.visible = sys.canSuspend;
+        this._restart.visible = sys.canRestart;
+        this._powerOff.visible = sys.canPowerOff;
+        this._lock.visible = sys.canLockScreen;
+        this._logout.visible = sys.canLogout;
+        const name = GLib.get_real_name();
+        this._logout.label.text = `Log Out ${name && name !== 'Unknown' ? name : GLib.get_user_name()}…`;
+    }
+});
 
 const AppMenuButton = GObject.registerClass(
 class AppMenuButton extends PanelMenu.Button {
@@ -108,22 +203,16 @@ export default class MacMenuBar extends Extension {
     enable() {
         const panel = Main.panel;
 
-        // 1. Logo in place of the workspace dots (button still opens Activities)
+        // 1. Logo with a system menu (like the Apple menu) in place of the Activities
+        //    button; Activities stays on the Super key and the hot corner
         this._activities = panel.statusArea.activities;
-        this._activities.add_style_class_name('macos-logo-button');
-        this._dots = this._activities.get_first_child();
-        this._dots?.hide();
-        this._logo = new St.Icon({
-            gicon: logoIcon(),
-            style_class: 'macos-logo',
-            y_align: Clutter.ActorAlign.CENTER,
-        });
+        this._activities.container.hide();
+        this._logoMenu = new LogoMenuButton();
+        panel.addToStatusArea('macos-logo-menu', this._logoMenu, 0, 'left');
         this._themeId = St.TextureCache.get_default().connect('icon-theme-changed', () => {
-            if (this._logo)
-                this._logo.gicon = logoIcon();
+            if (this._logoMenu)
+                this._logoMenu.setIcon(logoIcon());
         });
-        // PanelMenu.ButtonBox only lays out its first child, so the logo goes first
-        this._activities.insert_child_at_index(this._logo, 0);
 
         // 2. Bold app name right after the logo
         this._appMenu = new AppMenuButton();
@@ -162,11 +251,9 @@ export default class MacMenuBar extends Extension {
             St.TextureCache.get_default().disconnect(this._themeId);
             this._themeId = 0;
         }
-        this._logo?.destroy();
-        this._logo = null;
-        this._dots?.show();
-        this._dots = null;
-        this._activities?.remove_style_class_name('macos-logo-button');
+        this._logoMenu?.destroy();
+        this._logoMenu = null;
+        this._activities?.container.show();
         this._activities = null;
     }
 }

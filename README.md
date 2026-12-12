@@ -70,7 +70,7 @@ Twelve GNOME Shell extensions, plus matching GTK app styling, blur settings, a M
 
 | Extension | What it does |
 |---|---|
-| `macos-menubar@rikeshsharma` | Clear top bar: distro logo and the focused app's name in bold on the left, status icons and the date and time on the right |
+| `macos-menubar@rikeshsharma` | Clear top bar: distro logo (opens a system menu like the Apple menu: About, System Settings, App Store, Force Quit, Sleep, Restart, Shut Down, Lock Screen, Log Out) and the focused app's name in bold on the left, status icons and the date and time on the right |
 | `macos-glass-shell@rikeshsharma` | Glass menus, Notification Center, banners, volume/brightness OSD, app switcher, dialogs, overview and dock |
 | `macos-controlcenter@rikeshsharma` | Quick Settings restyled like the macOS Control Center: rounded tiles, round toggles, wide white sliders |
 | `macos-lockscreen@rikeshsharma` | Lock and login screen: date and large clock at the top, avatar, name and password field at the bottom, sharp wallpaper |
@@ -141,7 +141,7 @@ It copies the extension and a wallpaper into system folders, because the login s
 
 ## Mission Control and Launchpad
 
-- **Mission Control**: press **Super**, swipe up with three fingers, or use the top-left logo. Click a window to go to it; drag a window onto a desktop in the Spaces bar to move it there; the empty desktop at the end of the bar is a new one.
+- **Mission Control**: press **Super** or swipe up with three fingers. Click a window to go to it; drag a window onto a desktop in the Spaces bar to move it there; the empty desktop at the end of the bar is a new one.
 - **Launchpad**: **Super+A** or the dock's apps button. Type to search; **Esc** or a click on empty space goes back to the desktop.
 - Both follow GNOME's own overview, so touchpad gestures and the keyboard work as before; turning the extension off brings back the standard overview.
 
