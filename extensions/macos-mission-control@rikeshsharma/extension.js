@@ -21,6 +21,7 @@
 import Clutter from 'gi://Clutter';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
+import St from 'gi://St';
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -73,8 +74,9 @@ export default class MacosMissionControlExtension extends Extension {
             [this._adjustment, this._adjustment.connect('notify::value', () => this._sync())],
             // after GNOME's own handler: it eases these to full opacity when a search ends
             [this._search, this._search.connect('notify::search-active', () => this._onSearchChanged())],
-            [this._appDisplay, this._appDisplay.connect('button-press-event', (_a, e) => this._onGridPress(e))],
-            [this._appDisplay, this._appDisplay.connect('button-release-event', (_a, e) => this._onGridRelease(e))],
+            // watched on the stage: GNOME 50's gestures in the grid keep clicks from
+            // reaching the app display's own event signals
+            [global.stage, global.stage.connect('captured-event', (_a, e) => this._onGridEvent(e))],
             [Main.layoutManager, Main.layoutManager.connect('monitors-changed', () => this._addBackground())],
         ];
 
@@ -96,7 +98,7 @@ export default class MacosMissionControlExtension extends Extension {
         this._entry.hint_text = this._hint;
         this._entryBin.set_height(-1);
         this._entryBin.opacity = 255;
-        this._workspaces.set({opacity: 255, scale_x: 1, scale_y: 1});
+        this._workspaces.set({opacity: 255, scale_x: 1, scale_y: 1, visible: true});
         this._appDisplay.set({opacity: 255, scale_x: 1, scale_y: 1});
         this._forEachWorkspaceBackground(bg => (bg.opacity = 255));
 
@@ -180,6 +182,10 @@ export default class MacosMissionControlExtension extends Extension {
         // windows recede, apps zoom in
         if (!this._workspaces.get_transition('opacity'))
             this._workspaces.opacity = searching ? 0 : Math.round(255 * (1 - grid));
+        // The faded windows still lie on top of the app grid (GNOME shrinks them
+        // into a strip instead), and their windows take clicks even when faded
+        // out: take them away once Launchpad is fully open, so the apps get clicked.
+        this._workspaces.visible = grid < 1;
         const ws = lerp(1, GRID_WINDOWS_SCALE, grid);
         this._workspaces.set({scale_x: ws, scale_y: ws});
         this._workspaces.set_pivot_point(0.5, 0.5);
@@ -337,12 +343,17 @@ export default class MacosMissionControlExtension extends Extension {
     }
 
     // a click on an empty part of Launchpad (not an icon, not a drag) closes it
-    _onGridPress(event) {
-        this._press = event.get_button() === Clutter.BUTTON_PRIMARY ? event.get_coords() : null;
-        return Clutter.EVENT_PROPAGATE;
-    }
+    _onGridEvent(event) {
+        const type = event.type();
+        if (!Main.overview.visible || !this._appDisplay.mapped)
+            return Clutter.EVENT_PROPAGATE;
+        if (type === Clutter.EventType.BUTTON_PRESS) {
+            this._press = event.get_button() === Clutter.BUTTON_PRIMARY ? event.get_coords() : null;
+            return Clutter.EVENT_PROPAGATE;
+        }
+        if (type !== Clutter.EventType.BUTTON_RELEASE)
+            return Clutter.EVENT_PROPAGATE;
 
-    _onGridRelease(event) {
         const press = this._press;
         this._press = null;
         if (!press || this._adjustment.value !== ControlsState.APP_GRID || this._search.searchActive)
@@ -350,13 +361,15 @@ export default class MacosMissionControlExtension extends Extension {
         const [x, y] = event.get_coords();
         if (Math.hypot(x - press[0], y - press[1]) > 8)
             return Clutter.EVENT_PROPAGATE;
-        // over an app, a folder or the page dots: leave it to them
-        let actor = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x, y);
-        for (; actor && actor !== this._appDisplay; actor = actor.get_parent()) {
-            if (actor.reactive && actor !== this._appDisplay._grid && actor !== this._appDisplay._scrollView &&
-                actor.constructor?.name !== 'AppGrid')
+        // only inside the grid (not the dock or the top bar), and not over an app,
+        // a folder, the page dots or arrows: leave those to them
+        let a = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x, y);
+        for (; a && a !== this._appDisplay; a = a.get_parent()) {
+            if (a instanceof St.Button)
                 return Clutter.EVENT_PROPAGATE;
         }
+        if (!a)
+            return Clutter.EVENT_PROPAGATE;
         if (this._appDisplay._folderIcons?.some(f => f._dialog?.visible))
             return Clutter.EVENT_PROPAGATE;
         Main.overview.hide();
