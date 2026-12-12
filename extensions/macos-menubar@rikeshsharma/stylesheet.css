@@ -1,7 +1,9 @@
 /* macOS-style menu bar.
  * Anchored on "#panelBox #panel.macos-menubar" so it outranks GNOME's theme and
  * blur-my-shell's "#panel.transparent-panel { background: transparent !important }".
- * Grid: 26px bar · 14px medium text · 17px icons · 6px-radius hover highlights.
+ * Grid: 26px bar · 14px medium text · 16px icons · 6px-radius hover highlights.
+ * Icons stay at 16px: symbolic icons are drawn on a 16px grid, and any other
+ * size smears their 1px lines across two pixels (blurry).
  */
 
 /* ---------- Bar: slim, translucent, hairline at the bottom ---------- */
@@ -66,7 +68,7 @@
 
 /* ---------- Status icons ---------- */
 #panelBox #panel.macos-menubar .panel-button .system-status-icon {
-  icon-size: 17px;
+  icon-size: 16px;
   padding: 0 4px;
   margin: 0;
   -st-icon-style: symbolic;
@@ -89,7 +91,7 @@
   -minimum-hpadding: 8px;
 }
 #panelBox #panel.macos-menubar .macos-logo {
-  icon-size: 17px;
+  icon-size: 16px;
   color: #ffffff;
 }
 #panelBox #panel.macos-menubar .panel-button.macos-app-menu {
