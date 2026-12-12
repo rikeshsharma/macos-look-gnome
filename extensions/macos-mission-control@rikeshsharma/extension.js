@@ -169,9 +169,13 @@ export default class MacosMissionControlExtension extends Extension {
 
         // the search field only shows in Launchpad, or once you start typing
         const entry = searching ? 1 : grid;
+        // Measure with no fixed height set: a fixed height is what the bin would
+        // report back, and the field was then squeezed so the text was cut off.
+        this._entryBin.set_height(-1);
         const [, natHeight] = this._entryBin.get_preferred_height(-1);
-        this._entryNat = Math.max(this._entryNat ?? 0, natHeight);
-        this._entryBin.set_height(Math.round((this._entryNat || natHeight) * entry));
+        this._entryNat = natHeight;
+        if (entry < 1)
+            this._entryBin.set_height(Math.round(natHeight * entry));
         this._entryBin.opacity = Math.round(255 * entry);
 
         // no Spaces bar flashing by on the way between desktop and Launchpad
