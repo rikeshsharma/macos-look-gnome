@@ -10,6 +10,16 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 
+# Stop the service that keeps the login wallpaper in step with the desktop
+if [ -n "${SUDO_USER:-}" ]; then
+    UNIT=$(getent passwd "$SUDO_USER" | cut -d: -f6)/.config/systemd/user/macos-login-wallpaper.service
+    if [ -f "$UNIT" ]; then
+        systemctl --user -M "$SUDO_USER@" disable --now macos-login-wallpaper.service || true
+        rm -f "$UNIT"
+        systemctl --user -M "$SUDO_USER@" daemon-reload || true
+    fi
+fi
+
 rm -f /usr/share/gdm/dconf/95-macos-login
 rm -rf /usr/share/gnome-shell/extensions/macos-lockscreen@rikeshsharma
 rm -rf /usr/share/backgrounds/macos-login

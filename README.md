@@ -122,7 +122,7 @@ The lock screen works without this. To style the GDM login screen too:
 sudo ~/.local/share/gnome-shell/extensions/macos-lockscreen@rikeshsharma/install-login-screen.sh [wallpaper.jpg]
 ```
 
-It copies the extension and a wallpaper into system folders, because the login screen can't read your home folder. Undo with `uninstall-login-screen.sh` in the same folder.
+It copies the extension and a wallpaper into system folders, because the login screen can't read your home folder. Without a wallpaper argument, the login screen keeps following your desktop wallpaper: a small user service (`macos-login-wallpaper.service`) copies it over whenever you change it. Undo with `uninstall-login-screen.sh` in the same folder.
 
 ## Desktop widgets
 
