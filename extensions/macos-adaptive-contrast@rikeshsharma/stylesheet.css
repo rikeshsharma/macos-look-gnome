@@ -22,13 +22,13 @@
 #panelBox #panel.macos-menubar.macos-on-light .panel-button:focus,
 #panelBox #panel.macos-menubar.macos-on-light .panel-button.clock-display:hover,
 #panelBox #panel.macos-menubar.macos-on-light .panel-button.clock-display:focus {
-  background-color: rgba(0, 0, 0, 0.112) !important;
+  box-shadow: inset 0 0 0 100px rgba(0, 0, 0, 0.112) !important;
 }
 #panelBox #panel.macos-menubar.macos-on-light .panel-button:active,
 #panelBox #panel.macos-menubar.macos-on-light .panel-button:checked,
 #panelBox #panel.macos-menubar.macos-on-light .panel-button.clock-display:active,
 #panelBox #panel.macos-menubar.macos-on-light .panel-button.clock-display:checked {
-  background-color: rgba(0, 0, 0, 0.182) !important;
+  box-shadow: inset 0 0 0 100px rgba(0, 0, 0, 0.182) !important;
 }
 #panelBox #panel.macos-menubar.macos-on-light .macos-logo {
   color: rgba(0, 0, 0, 0.85);

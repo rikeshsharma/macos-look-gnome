@@ -27,9 +27,13 @@
 #panelBox #panel.macos-menubar .panel-button.clock-display {
   -natural-hpadding: 8px;
   -minimum-hpadding: 6px;
-  margin: 2px 0;
-  border: none !important;
-  border-radius: 6px;
+  /* Fitts' law: the button spans the full bar height, so a click on the very top
+     pixel row of the screen still hits it. The 2px transparent border insets the
+     highlight (drawn as an inset box-shadow, like stock GNOME) to keep the pill look. */
+  margin: 0;
+  border: 2px solid transparent !important;
+  border-width: 2px 0 !important;
+  border-radius: 8px;
   font-weight: normal;
   color: #ffffff;
   background: none !important;
@@ -41,15 +45,15 @@
 #panelBox #panel.macos-menubar .panel-button:focus,
 #panelBox #panel.macos-menubar .panel-button.clock-display:hover,
 #panelBox #panel.macos-menubar .panel-button.clock-display:focus {
-  background-color: rgba(255, 255, 255, 0.16) !important;
-  box-shadow: none !important;
+  background: none !important;
+  box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.16) !important;
 }
 #panelBox #panel.macos-menubar .panel-button:active,
 #panelBox #panel.macos-menubar .panel-button:checked,
 #panelBox #panel.macos-menubar .panel-button.clock-display:active,
 #panelBox #panel.macos-menubar .panel-button.clock-display:checked {
-  background-color: rgba(255, 255, 255, 0.26) !important;
-  box-shadow: none !important;
+  background: none !important;
+  box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.26) !important;
 }
 
 /* clock label had its own pill border inside the button */

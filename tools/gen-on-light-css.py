@@ -119,6 +119,8 @@ for src in SOURCES:
                 new.append(f'{k}: {fill(v)}')
             elif k.startswith('-barlevel') and 'overdrive' not in k and WHITE.search(v):
                 new.append(f'{k}: {fill(v)}')
+            elif k == 'box-shadow' and v.startswith('inset 0 0 0 100px') and WHITE.search(v):
+                new.append(f'{k}: {fill(v)}')   # full-fill highlight (menu bar buttons)
             elif k in ('border-color',) and WHITE.search(v):
                 new.append(f'{k}: {fill(v)}')
         if new:
