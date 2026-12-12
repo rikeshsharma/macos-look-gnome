@@ -1,6 +1,6 @@
 # macOS Look for GNOME
 
-Five GNOME Shell extensions, plus matching GTK app styling and blur settings, that give a GNOME desktop the look of macOS 26 (Tahoe): a clear menu bar, a Liquid Glass dock and menus, a Control Center–style Quick Settings panel, a macOS lock screen, and text that turns black or white depending on what's behind it.
+Six GNOME Shell extensions, plus matching GTK app styling and blur settings, that give a GNOME desktop the look of macOS 26 (Tahoe): a clear menu bar, a Liquid Glass dock and menus, a Control Center–style Quick Settings panel, a macOS lock screen, desktop widgets, and text that turns black or white depending on what's behind it.
 
 ![Desktop with the clear menu bar, Liquid Glass dock and desktop icon](docs/screenshots/desktop.png)
 
@@ -30,6 +30,10 @@ Five GNOME Shell extensions, plus matching GTK app styling and blur settings, th
 ![Menu bar over a dark background, white text](docs/screenshots/adaptive-contrast-light.png)
 ![Menu bar over a light background, black text](docs/screenshots/adaptive-contrast-dark.png)
 
+**Desktop widgets**: Calendar, Weather, Screen Time, Batteries and Resources on frosted glass made from your own wallpaper. Each comes in Small, Medium and Large, and bigger sizes show more (hourly and 5-day forecast, app names, usage graphs).
+
+![Desktop widgets in small, medium and large sizes](docs/screenshots/widgets.png)
+
 **Desktop icons**: Finder-style selection, a grey square behind the icon and the name in a blue pill.
 
 ![Selected desktop icon](docs/screenshots/desktop-icon.png)
@@ -45,6 +49,7 @@ Five GNOME Shell extensions, plus matching GTK app styling and blur settings, th
 | `macos-controlcenter@rikeshsharma` | Quick Settings restyled like the macOS Control Center: rounded tiles, round toggles, wide white sliders |
 | `macos-lockscreen@rikeshsharma` | Lock and login screen: date and large clock at the top, avatar, name and password field at the bottom, sharp wallpaper |
 | `macos-adaptive-contrast@rikeshsharma` | Text and icons go black on light backgrounds and white on dark ones, judged on what is really behind the bar, menus and banners; also switches desktop-icon label colours |
+| `macos-widgets@rikeshsharma` | Desktop widgets on wallpaper glass: Calendar, Weather, Screen Time, Batteries, Resources (CPU, memory, Wi-Fi, network speed). Drag to move; right-click for Small / Medium / Large or Reset Widgets |
 
 Also included:
 
@@ -82,13 +87,22 @@ sudo ~/.local/share/gnome-shell/extensions/macos-lockscreen@rikeshsharma/install
 
 It copies the extension and a wallpaper into system folders, because the login screen can't read your home folder. Undo with `uninstall-login-screen.sh` in the same folder.
 
+## Desktop widgets
+
+- **Move**: drag a widget anywhere on the desktop. It snaps to a grid and never lands on another widget.
+- **Resize**: right-click → **Small**, **Medium** or **Large**. **Reset Widgets** puts back the default sizes and layout.
+- **Open**: click Batteries for Power settings, Resources for the Resources app (or System Monitor).
+- **Weather** needs Location Services: `Settings → Privacy & Security → Location`. Your location is found from nearby Wi-Fi networks; forecasts come from MET Norway. Temperatures are in °C unless you set `org.gnome.GWeather4 temperature-unit`.
+- **Screen Time** is recorded by the extension itself, from the moment it's installed: time in the focused app, not counting idle (2 minutes) or locked time. It stays on your computer.
+- Layout, screen time and the last weather location are kept in `~/.local/share/macos-widgets` (removed by `uninstall.sh`).
+
 ## Uninstall
 
 ```sh
 ./uninstall.sh
 ```
 
-Removes the extensions and the GTK styling, restores your previous Blur my Shell and Dash to Dock settings, then asks you to log out and back in.
+Removes the extensions, the widgets' saved data and the GTK styling, restores your previous Blur my Shell and Dash to Dock settings, then asks you to log out and back in.
 
 ## Development
 

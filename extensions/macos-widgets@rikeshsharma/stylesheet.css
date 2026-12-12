@@ -1,0 +1,170 @@
+/* macOS-style desktop widgets.
+ * Tokens follow docs/PLAN.md: Inter for SF Pro, white text on glass
+ * (primary .95, secondary .60), hairline rgba(255,255,255,.16), widget radius 22.
+ * The glass itself is a blurred piece of the wallpaper set as background-image by
+ * extension.js (.macos-widget-glass); the plain background-color is the fallback for
+ * wallpapers that can't be sampled (slideshows, solid colours).
+ * Everything is scoped under #macosWidgetsLayer so the shell theme can't override it.
+ */
+
+#macosWidgetsLayer .macos-widget {
+  color: rgba(255, 255, 255, 0.95);
+  font-family: "Inter", sans-serif;
+  font-feature-settings: "tnum";
+}
+/* The frame sits on top of the glass image, so its hairline is drawn over it.
+   Sizes come from util.js (small 170x170, medium 356x170). */
+#macosWidgetsLayer .macos-widget-content {
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(28, 30, 36, 0.58);
+  padding: 13px 14px;
+}
+#macosWidgetsLayer .macos-widget-glass .macos-widget-content {
+  background-color: transparent;
+}
+#macosWidgetsLayer .macos-widget-dragging .macos-widget-content {
+  border-color: rgba(255, 255, 255, 0.30);
+}
+
+/* ---------- Calendar ---------- */
+#macosWidgetsLayer .macos-cal-month {
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.95);
+  padding: 0 0 4px 3px;
+}
+#macosWidgetsLayer .macos-cal-weekday {
+  font-size: 9px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.60);
+  text-align: center;
+}
+#macosWidgetsLayer .macos-cal-day {
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  min-width: 17px;
+  height: 17px;
+  border-radius: 9px;
+  padding-top: 1px;
+}
+#macosWidgetsLayer .macos-cal-today {
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #1c1c1e;
+  font-weight: 700;
+}
+
+/* ---------- Weather ---------- */
+#macosWidgetsLayer .macos-wx-top { spacing: 3px; }
+#macosWidgetsLayer .macos-wx-place { font-size: 13px; font-weight: 600; }
+#macosWidgetsLayer .macos-wx-arrow { icon-size: 9px; color: rgba(255, 255, 255, 0.95); }
+#macosWidgetsLayer .macos-wx-temp {
+  font-size: 42px;
+  font-weight: 300;
+}
+#macosWidgetsLayer .macos-wx-icon { icon-size: 15px; margin-bottom: 2px; }
+#macosWidgetsLayer .macos-wx-cond { font-size: 12px; font-weight: 600; }
+#macosWidgetsLayer .macos-wx-range { font-size: 12px; font-weight: 600; }
+
+/* ---------- Screen Time ---------- */
+#macosWidgetsLayer .macos-st-left { spacing: 4px; }
+#macosWidgetsLayer .macos-st-total { font-size: 20px; font-weight: 400; }
+#macosWidgetsLayer .macos-st-apps { spacing: 9px; padding-left: 16px; min-width: 84px; }
+#macosWidgetsLayer .macos-st-row { spacing: 8px; }
+#macosWidgetsLayer .macos-st-icon { width: 18px; height: 18px; }
+#macosWidgetsLayer .macos-st-time { font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.75); }
+
+/* ---------- Rings (Batteries, Resources) ---------- */
+#macosWidgetsLayer .macos-rings { padding: 13px 9px; }
+#macosWidgetsLayer .macos-ring-col { spacing: 9px; }
+#macosWidgetsLayer .macos-ring-icon { icon-size: 22px; color: rgba(255, 255, 255, 0.95); }
+#macosWidgetsLayer .macos-ring-value { font-size: 13px; font-weight: 600; }
+#macosWidgetsLayer .macos-ring-label {
+  font-size: 13px;
+  font-weight: 500;
+  max-width: 76px;
+  text-align: center;
+}
+#macosWidgetsLayer .macos-net-col { spacing: 0; padding-left: 4px; }
+#macosWidgetsLayer .macos-net-arrow { font-size: 12px; font-weight: 700; color: rgba(255, 255, 255, 0.60); }
+#macosWidgetsLayer .macos-net-arrow-up { margin-top: 8px; }
+#macosWidgetsLayer .macos-net-rate { font-size: 13px; font-weight: 600; }
+
+/* =====================================================================
+   Sizes: medium and large variants (small/medium styles above stay the base)
+   ===================================================================== */
+
+/* Calendar — medium: today on the left, the month on the right */
+#macosWidgetsLayer .macos-cal-medium { spacing: 14px; }
+#macosWidgetsLayer .macos-cal-today-col { min-width: 120px; padding-left: 3px; }
+#macosWidgetsLayer .macos-cal-weekname { font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.60); }
+#macosWidgetsLayer .macos-cal-bigday { font-size: 52px; font-weight: 300; }
+#macosWidgetsLayer .macos-cal-monthyear { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.60); }
+
+/* Calendar — large: bigger header and cells */
+#macosWidgetsLayer .macos-cal-head { spacing: 6px; padding: 2px 4px 10px; }
+#macosWidgetsLayer .macos-cal-large-month { font-size: 20px; font-weight: 700; }
+#macosWidgetsLayer .macos-cal-large-year { font-size: 20px; font-weight: 400; color: rgba(255, 255, 255, 0.55); }
+#macosWidgetsLayer .macos-cal-large .macos-cal-weekday { font-size: 12px; }
+#macosWidgetsLayer .macos-cal-large .macos-cal-day {
+  font-size: 15px;
+  min-width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  padding-top: 6px;
+}
+
+/* Weather — medium/large */
+#macosWidgetsLayer .macos-wx-now-right { spacing: 1px; padding-top: 2px; }
+#macosWidgetsLayer .macos-wx-hours { spacing: 4px; }
+#macosWidgetsLayer .macos-wx-hour { spacing: 5px; }
+#macosWidgetsLayer .macos-wx-hour-time { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.70); }
+#macosWidgetsLayer .macos-wx-hour-icon { icon-size: 18px; }
+#macosWidgetsLayer .macos-wx-hour-temp { font-size: 13px; font-weight: 600; }
+#macosWidgetsLayer .macos-wx-sep { height: 1px; background-color: rgba(255, 255, 255, 0.14); margin: 10px 0 4px; }
+#macosWidgetsLayer .macos-wx-days { spacing: 0; }
+#macosWidgetsLayer .macos-wx-day { spacing: 10px; }
+#macosWidgetsLayer .macos-wx-day-name { font-size: 13px; font-weight: 600; min-width: 46px; }
+#macosWidgetsLayer .macos-wx-day-icon { icon-size: 18px; }
+#macosWidgetsLayer .macos-wx-day-lo { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.55); min-width: 32px; text-align: right; }
+#macosWidgetsLayer .macos-wx-day-hi { font-size: 13px; font-weight: 600; min-width: 32px; }
+
+/* Screen Time — small and large */
+#macosWidgetsLayer .macos-st-small { spacing: 4px; }
+#macosWidgetsLayer .macos-st-large { spacing: 8px; }
+#macosWidgetsLayer .macos-st-caption { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.55); }
+#macosWidgetsLayer .macos-st-apps-large { spacing: 8px; padding-top: 6px; }
+#macosWidgetsLayer .macos-st-name { font-size: 13px; font-weight: 500; }
+#macosWidgetsLayer .macos-st-empty { font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+
+/* Rings — small widgets (2x2) */
+#macosWidgetsLayer .macos-ring-row { spacing: 4px; }
+#macosWidgetsLayer .macos-bat-small .macos-ring-col,
+#macosWidgetsLayer .macos-res-small .macos-ring-col { spacing: 3px; }
+#macosWidgetsLayer .macos-ring-icon-small { icon-size: 17px; color: rgba(255, 255, 255, 0.95); }
+#macosWidgetsLayer .macos-ring-value-small { font-size: 11px; font-weight: 600; }
+#macosWidgetsLayer .macos-ring-label-small {
+  font-size: 11px;
+  font-weight: 500;
+  max-width: 62px;
+  text-align: center;
+}
+#macosWidgetsLayer .macos-res-small .macos-net-col { padding-left: 10px; }
+#macosWidgetsLayer .macos-net-rate-small { font-size: 12px; font-weight: 600; }
+
+/* Batteries — large list */
+#macosWidgetsLayer .macos-bat-title { font-size: 13px; font-weight: 700; padding: 0 2px 8px; }
+#macosWidgetsLayer .macos-bat-list { spacing: 10px; }
+#macosWidgetsLayer .macos-bat-row { spacing: 12px; }
+#macosWidgetsLayer .macos-bat-mid { spacing: 6px; }
+#macosWidgetsLayer .macos-bat-name { font-size: 13px; font-weight: 500; }
+#macosWidgetsLayer .macos-bat-pct { font-size: 13px; font-weight: 600; }
+
+/* Resources — large graphs */
+#macosWidgetsLayer .macos-res-large { spacing: 6px; }
+#macosWidgetsLayer .macos-res-large .macos-ring-row { padding-bottom: 4px; }
+#macosWidgetsLayer .macos-res-graph { spacing: 4px; padding: 0 5px; }
+#macosWidgetsLayer .macos-res-graph-title { font-size: 12px; font-weight: 700; }
+#macosWidgetsLayer .macos-res-graph-value { font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.70); }
+#macosWidgetsLayer .macos-cal-head-row { padding-bottom: 6px; }

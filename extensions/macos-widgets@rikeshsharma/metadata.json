@@ -1,0 +1,10 @@
+{
+  "uuid": "macos-widgets@rikeshsharma",
+  "name": "macOS-style Desktop Widgets",
+  "description": "macOS-style glass widgets on the desktop: calendar, weather, screen time, batteries and system resources. Drag to move; right-click for Small, Medium or Large.",
+  "shell-version": [
+    "50"
+  ],
+  "version": 1,
+  "url": "https://github.com/rikeshsharma/macos-look-gnome"
+}

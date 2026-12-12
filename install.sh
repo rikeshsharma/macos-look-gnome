@@ -87,5 +87,6 @@ Done. Log out and back in to load the extensions (Wayland cannot reload GNOME Sh
 Optional extras:
   - login screen: sudo $EXT_DIR/macos-lockscreen@rikeshsharma/install-login-screen.sh
   - kitty terminal: add the lines in extras/kitty.conf to ~/.config/kitty/kitty.conf
+  - weather widget: turn on Location Services (Settings → Privacy & Security → Location)
 Undo everything with ./uninstall.sh
 EOF

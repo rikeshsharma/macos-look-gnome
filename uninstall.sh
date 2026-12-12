@@ -25,6 +25,11 @@ EOF
 echo "Removing extensions"
 for uuid in "${UUIDS[@]}"; do rm -rf "${EXT_DIR:?}/$uuid"; echo "  $uuid"; done
 
+echo "Removing widget data (layout, screen time, last weather location)"
+WIDGET_DATA=${XDG_DATA_HOME:-$HOME/.local/share}/macos-widgets
+rm -rf "${WIDGET_DATA:?}"
+echo "  $WIDGET_DATA"
+
 echo "Removing GTK 3/4 app styling"
 for v in gtk-3.0 gtk-4.0; do
     f=$CONF/$v/gtk.css

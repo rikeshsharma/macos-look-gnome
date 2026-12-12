@@ -43,6 +43,7 @@ JetBrains Mono for code.
 | E | GTK3 apps | `~/.config/gtk-3.0/gtk.css` | same palette and control shapes where Yaru allows; keep traffic lights |
 | F | Terminal | kitty.conf | translucent background so app blur shows through |
 | G | Already done | menu bar, Control Center, lock screen, traffic lights | kept, retuned to the shared tokens |
+| H | Desktop widgets | new extension `macos-widgets@rikeshsharma` | calendar, weather, screen time, batteries, resources on the desktop; small/medium/large; drag to move (see §5) |
 
 Shell selectors are anchored on `#uiGroup …` / `#panelBox …` so they outrank both the
 GNOME theme and blur-my-shell's `!important` rules (the cause of earlier "blue tile" bugs).
@@ -64,3 +65,28 @@ GNOME theme and blur-my-shell's `!important` rules (the cause of earlier "blue t
   near-opaque material instead.
 - Apple's logo, SF fonts and icons are not used (licensing); Inter and Yaru icons stand in.
 - New shell extensions load after logging out and back in (Wayland).
+
+## 5. Desktop widgets
+
+`macos-widgets@rikeshsharma` puts macOS-style widgets on the desktop: Calendar, Weather, Screen Time,
+Batteries and Resources (CPU, memory, Wi-Fi, network speed).
+
+- **Layer.** One actor inside `global.window_group`, right above the wallpaper and the Desktop Icons
+  (DING) window, below every app window. DING hides its window from `global.get_window_actors()`, so
+  the layer searches `window_group`'s children for it, and restacks when a window's type or title
+  changes (DING restarts often: lock/unlock, extension reloads).
+- **Glass.** The wallpaper is scaled once to how it appears on screen at 1/4 size and kept in memory;
+  each widget's glass is cut from it (blur ≈ sigma 26 px, darkened only as much as white text needs, no
+  tint) and drawn into an `St.ImageContent` with rounded corners in the alpha channel. Fast enough to
+  follow a widget while it is dragged; no files, nothing left in St's texture cache.
+- **Sizes.** macOS's small 170×170, medium 356×170, large 356×356; radius 22. Bigger sizes show more,
+  not the same thing larger. Each widget keeps its data apart from its view (`build()` per size,
+  `refresh()` from data).
+- **Layout.** Snap grid of half a widget cell (93 px), no overlaps (a drop or resize onto another widget
+  goes to the nearest free spot), saved in `~/.local/share/macos-widgets/layout.json`. Right-click:
+  Small / Medium / Large, Reset Widgets.
+- **Data.** Weather: Geoclue (as `org.gnome.Shell`, so Location Services must be on) and libgweather
+  (MET Norway), °C unless `org.gnome.GWeather4 temperature-unit` says otherwise. Screen Time: recorded by
+  the extension (focused app, 10 s ticks, idle > 2 min and locked time not counted). Batteries: UPower over
+  D-Bus (UPowerGlib's device list crashes from JS). Resources: `/proc` and NetworkManager every 2 s.
+
