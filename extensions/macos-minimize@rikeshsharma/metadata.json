@@ -1,0 +1,11 @@
+{
+  "uuid": "macos-minimize@rikeshsharma",
+  "name": "macOS-style Minimize (Genie / Scale)",
+  "description": "Windows minimize into their dock icon with the macOS Genie effect (or Scale) and come back out the same way. Hold Shift for slow motion.",
+  "shell-version": [
+    "50"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.macos-minimize",
+  "version": 1,
+  "url": "https://github.com/rikeshsharma/macos-look-gnome"
+}

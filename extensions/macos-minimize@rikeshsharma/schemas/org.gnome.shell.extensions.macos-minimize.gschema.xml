@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.macos-minimize" path="/org/gnome/shell/extensions/macos-minimize/">
+    <key name="effect" type="s">
+      <choices>
+        <choice value="genie"/>
+        <choice value="scale"/>
+      </choices>
+      <default>'genie'</default>
+      <summary>Minimize effect: genie or scale (like macOS Dock settings)</summary>
+    </key>
+    <key name="duration" type="i">
+      <range min="100" max="3000"/>
+      <default>500</default>
+      <summary>Animation length in milliseconds (Shift while minimizing plays it 5× slower)</summary>
+    </key>
+  </schema>
+</schemalist>

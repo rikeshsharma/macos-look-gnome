@@ -1,6 +1,6 @@
 # macOS Look for GNOME
 
-Ten GNOME Shell extensions, plus matching GTK app styling and blur settings, that give a GNOME desktop the look of macOS 26 (Tahoe): a clear menu bar, a Liquid Glass dock and menus, a Control Center–style Quick Settings panel, a macOS lock screen, desktop widgets, Mission Control and Launchpad, Cmd-style shortcuts with a macOS app switcher, a Super+Space Spotlight search, a Super+V clipboard history, and text that turns black or white depending on what's behind it.
+Eleven GNOME Shell extensions, plus matching GTK app styling and blur settings, that give a GNOME desktop the look of macOS 26 (Tahoe): a clear menu bar, a Liquid Glass dock and menus, a Control Center–style Quick Settings panel, a macOS lock screen, desktop widgets, Mission Control and Launchpad, Cmd-style shortcuts with a macOS app switcher, a Super+Space Spotlight search, a Super+V clipboard history, the Genie minimize effect, and text that turns black or white depending on what's behind it.
 
 ![Desktop with the clear menu bar, Liquid Glass dock and desktop icon](docs/screenshots/desktop.png)
 
@@ -50,6 +50,10 @@ Ten GNOME Shell extensions, plus matching GTK app styling and blur settings, tha
 
 ![App switcher with large icons and the selected app's name](docs/screenshots/app-switcher.png)
 
+**Genie minimize**: windows pour into their icon in the dock when minimized and flow back out when restored. Scale is there too, as on a Mac.
+
+![A window pouring into its dock icon with the Genie effect, in three steps](docs/screenshots/genie.png)
+
 **Spotlight**: Super+Space opens a search bar over your windows, without the full-screen overview. It finds apps, settings, files and folders, and answers sums and conversions as you type.
 
 ![Spotlight search with Top Hit, applications and other results](docs/screenshots/spotlight.png)
@@ -70,6 +74,7 @@ Ten GNOME Shell extensions, plus matching GTK app styling and blur settings, tha
 | `macos-lockscreen@rikeshsharma` | Lock and login screen: date and large clock at the top, avatar, name and password field at the bottom, sharp wallpaper |
 | `macos-adaptive-contrast@rikeshsharma` | Text and icons go black on light backgrounds and white on dark ones, judged on what is really behind the bar, menus and banners; also switches desktop-icon label colours |
 | `macos-clipboard@rikeshsharma` | Clipboard history on Super+V: text, links and images, search, pin, preview; Enter or click pastes into the previous app. Stored only on your computer; password-manager copies are skipped |
+| `macos-minimize@rikeshsharma` | macOS minimize animation: Genie (default) or Scale, into the window's dock icon and back out; hold Shift while minimizing for slow motion |
 | `macos-mission-control@rikeshsharma` | Mission Control and Launchpad: restyles the overview (windows over the dimmed wallpaper, an always-on Spaces bar, no window icons or search field) and the app grid (blurred wallpaper, zoom-in, small search field, Esc or click to close) |
 | `macos-shortcuts@rikeshsharma` | Cmd-style shortcuts on Super (quit, close, hide, hide others, full screen, lock) and a macOS-style Super+Tab app switcher: big icons, the selected app's name, Q quits and H hides while it's open |
 | `macos-spotlight@rikeshsharma` | Spotlight on Super+Space: a centered glass search bar with Top Hit, Calculator, Applications, System Settings, Documents & Folders and the other GNOME search providers; Enter opens, Ctrl+Enter shows a file in Files |
@@ -150,6 +155,19 @@ Super is in the same place as Cmd on a Mac keyboard, so the Mac shortcuts use it
 | Cmd+Space | **Super+Space** | Spotlight |
 
 - Super+H is GNOME's Minimize and Super+Q shows Dash to Dock's app numbers by default; the extension takes both while it's on and gives them back when it's turned off. Copy, paste and other in-app shortcuts stay on Ctrl.
+
+## Minimize effect
+
+- Minimizing (the yellow button, Super+H, or a click on the app's dock icon) pours the window into its icon in the dock; restoring it plays the Genie backwards.
+- **Shift** held while minimizing plays it in slow motion, as on a Mac.
+- Pick the effect and its speed the way macOS's Dock settings do:
+  ```sh
+  gsettings --schemadir ~/.local/share/gnome-shell/extensions/macos-minimize@rikeshsharma/schemas \
+      set org.gnome.shell.extensions.macos-minimize effect scale     # or genie
+  gsettings --schemadir ~/.local/share/gnome-shell/extensions/macos-minimize@rikeshsharma/schemas \
+      set org.gnome.shell.extensions.macos-minimize duration 400     # milliseconds, default 500
+  ```
+- Windows that fill the screen, and windows minimized while the overview is open, keep GNOME's own fade. Without Dash to Dock, windows go to the bottom middle of the screen.
 
 ## Spotlight
 
