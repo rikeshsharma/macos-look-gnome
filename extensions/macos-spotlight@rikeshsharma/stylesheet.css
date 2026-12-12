@@ -1,7 +1,7 @@
 /* macOS-style Spotlight.
  * Same tokens as the clipboard history (docs/PLAN.md): Liquid Glass from Blur my Shell
  * (bms-popup-blur-target) with a light smoke, hairline rgba(255,255,255,.20),
- * selection #0a84ff, white text (primary .95, secondary .55). Inter stands in for SF Pro.
+ * selection: the Settings accent, white text (primary .95, secondary .55). Inter stands in for SF Pro.
  * Empty, it is a capsule like the macOS 26 search field; results open it downwards.
  */
 #macosSpotlight .macos-spotlight-panel {
@@ -38,8 +38,8 @@
   font-size: 24px;
   font-weight: 300;
   color: rgba(255, 255, 255, 0.96);
-  caret-color: #0a84ff;
-  selection-background-color: rgba(10, 132, 255, 0.55);
+  caret-color: -st-accent-color;
+  selection-background-color: st-transparentize(-st-accent-color, 0.45);
   selected-color: #ffffff;
 }
 #macosSpotlight .macos-spotlight-entry StLabel.hint-text {
@@ -85,7 +85,7 @@
   spacing: 10px;
 }
 #macosSpotlight .macos-spotlight-row:selected {
-  background-color: #0a84ff;
+  background-color: -st-accent-color;
   color: #ffffff;
 }
 #macosSpotlight .macos-spotlight-row-text {

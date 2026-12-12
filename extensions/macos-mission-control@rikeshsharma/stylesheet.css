@@ -1,6 +1,6 @@
 /* macOS-style Mission Control and Launchpad.
  * Same tokens as the other extensions (docs/PLAN.md): glass rgba(255,255,255,.12-.20),
- * hairline rgba(255,255,255,.20), selection #0a84ff, white text.
+ * hairline rgba(255,255,255,.20), selection: the Settings accent, white text.
  * Selectors are one class more specific than macos-glass-shell's overview rules.
  */
 
@@ -16,7 +16,7 @@
 }
 #uiGroup #overviewGroup .search-entry.macos-launchpad-search:focus {
   background-color: rgba(255, 255, 255, 0.18) !important;
-  border-color: rgba(10, 132, 255, 0.85) !important;
+  border-color: st-transparentize(-st-accent-color, 0.15) !important;
 }
 #uiGroup #overviewGroup .search-entry.macos-launchpad-search StLabel.hint-text {
   color: rgba(255, 255, 255, 0.55);

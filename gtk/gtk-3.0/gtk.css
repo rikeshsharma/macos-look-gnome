@@ -23,13 +23,10 @@ button.titlebutton.close:backdrop:hover    { background-color: #ff5f57; }
 button.titlebutton.minimize:backdrop:hover { background-color: #febc2e; }
 button.titlebutton.maximize:backdrop:hover { background-color: #28c840; }
 
-/* ---------- macOS accent + control shapes for GTK3 apps (Yaru) ----------
-   Only colour-scheme-neutral values: works in both light and dark mode. */
-@define-color accent_color #0a84ff;
-@define-color accent_bg_color #0a84ff;
-@define-color theme_selected_bg_color #0a84ff;
-@define-color theme_selected_fg_color #ffffff;
-@define-color selected_bg_color #0a84ff;
+/* ---------- macOS control shapes for GTK3 apps (Yaru) ----------
+   Only colour-scheme-neutral values: works in both light and dark mode.
+   The accent is Yaru's: Ubuntu switches Yaru-<accent> variants when the
+   accent colour changes in Settings, so use @theme_selected_bg_color. */
 
 button { border-radius: 7px; }
 entry, spinbutton { border-radius: 7px; }
@@ -37,10 +34,10 @@ popover, popover.background { border-radius: 11px; }
 menu, .menu, .context-menu { border-radius: 9px; padding: 4px; }
 menu menuitem, .menu menuitem, .context-menu menuitem { border-radius: 5px; min-height: 20px; padding: 3px 10px; }
 menu menuitem:hover, .menu menuitem:hover, .context-menu menuitem:hover {
-  background-color: #0a84ff; color: #ffffff;
+  background-color: @theme_selected_bg_color; color: #ffffff;
 }
-switch:checked { background-color: #0a84ff; border-color: #0a84ff; }
-check:checked, radio:checked { background-color: #0a84ff; border-color: #0a84ff; color: #ffffff; }
+switch:checked { background-color: @theme_selected_bg_color; border-color: @theme_selected_bg_color; }
+check:checked, radio:checked { background-color: @theme_selected_bg_color; border-color: @theme_selected_bg_color; color: #ffffff; }
 tooltip, tooltip.background { border-radius: 7px; }
 
 /* ---------- Desktop icons (DING), Finder-style selection ----------
@@ -48,7 +45,7 @@ tooltip, tooltip.background { border-radius: 7px; }
                             > widget > widget > box > label   (name)
    macOS: no box round the whole item, no outline, no hover tint;
    a rounded translucent grey square behind the icon only and the
-   name in a solid accent-blue pill with white text (grey pill when
+   name in a solid accent-coloured pill with white text (grey pill when
    the desktop isn't the active window). */
 .file-item-hover,
 .desktop-icons-selected,
@@ -73,7 +70,7 @@ tooltip, tooltip.background { border-radius: 7px; }
 }
 .desktop-icons-selected > *:last-child > * > box > label,
 .desktop-icons-keyboard-selected:not(:backdrop) > *:last-child > * > box > label {
-  background-color: #0a84ff;
+  background-color: @theme_selected_bg_color;
   color: #ffffff;
   text-shadow: none;
 }

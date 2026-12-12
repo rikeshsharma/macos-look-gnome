@@ -97,7 +97,7 @@ for src in SOURCES:
         props = {d.split(':', 1)[0].strip(): d.split(':', 1)[1].strip() for d in decls if ':' in d}
         # accent-coloured fill: white text stays correct
         bg = ' '.join(v for k, v in props.items() if k in ('background', 'background-color'))
-        if any(not is_neutral(t) for t in COLOR_TOKEN.findall(bg)):
+        if 'accent' in bg or any(not is_neutral(t) for t in COLOR_TOKEN.findall(bg)):
             continue
         scoped, surface = [], None
         for s in sels.split(','):

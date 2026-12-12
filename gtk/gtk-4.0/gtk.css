@@ -43,16 +43,15 @@ windowcontrols > button.titlebutton:backdrop { background-color: #5a5a5e; }
 
 /* =====================================================================
    macOS-style appearance for GTK4 / libadwaita apps
-   Tokens follow docs/PLAN.md (systemBlue, glass sidebars,
+   Tokens follow docs/PLAN.md (system accent colour from Settings, glass sidebars,
    hairlines, 6/7/11px radii). Light and dark palettes both defined.
    ===================================================================== */
 
-/* ---------- Palette ---------- */
+/* ---------- Palette ----------
+   No --accent-* here: libadwaita takes the accent from Settings > Appearance,
+   so every accent use below follows it, live. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --accent-bg-color: #0a84ff;
-    --accent-color: #4aa3ff;
-    --accent-fg-color: #ffffff;
     --destructive-bg-color: #ff453a; --destructive-color: #ff6961; --destructive-fg-color: #ffffff;
     --success-bg-color: #32d74b;     --success-color: #32d74b;     --success-fg-color: #ffffff;
     --warning-bg-color: #ff9f0a;     --warning-color: #ffb340;     --warning-fg-color: rgba(0,0,0,0.85);
@@ -81,9 +80,6 @@ windowcontrols > button.titlebutton:backdrop { background-color: #5a5a5e; }
 }
 @media (prefers-color-scheme: light) {
   :root {
-    --accent-bg-color: #007aff;
-    --accent-color: #0068d9;
-    --accent-fg-color: #ffffff;
     --destructive-bg-color: #ff3b30; --destructive-color: #d70015;
     --success-bg-color: #28cd41;     --warning-bg-color: #ff9500;   --error-bg-color: #ff3b30;
     --window-bg-color: #ffffff;  --window-fg-color: rgba(0,0,0,0.85);

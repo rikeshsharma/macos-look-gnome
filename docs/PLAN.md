@@ -24,7 +24,7 @@ Separators `rgba(255,255,255,0.08)`.
 
 **Radii.** menu item 6 · button/entry 7 · menu/popover 11 · tile/module 14 · window 12 · dock 20 · large panel 22–24.
 
-**Colour.** systemBlue `#0A84FF` (accent, selection, toggles) · red `#FF453A` · orange `#FF9F0A` ·
+**Colour.** accent: the Settings accent colour (selection, toggles; systemBlue `#0A84FF` was the original fixed value) · red `#FF453A` · orange `#FF9F0A` ·
 yellow `#FFD60A` · green `#32D74B`. Text: primary `#FFFFFF` 0.92, secondary 0.55, tertiary 0.30.
 
 **Type.** Inter as the SF Pro stand-in: 13px body, 600 for titles, tabular figures for clocks.

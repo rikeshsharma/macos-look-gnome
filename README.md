@@ -85,7 +85,7 @@ Twelve GNOME Shell extensions, plus matching GTK app styling, blur settings, a M
 
 Also included:
 
-- `gtk/`: GTK 3 and GTK 4/libadwaita styling for apps: red/yellow/green window buttons, see-through sidebars with Finder-blue icons in Files, the macOS blue accent, Finder-style desktop icon selection.
+- `gtk/`: GTK 3 and GTK 4/libadwaita styling for apps: red/yellow/green window buttons, see-through sidebars with accent-coloured icons in Files, Finder-style desktop icon selection. Everything uses the accent colour from Settings > Appearance and follows it when you change it.
 - `extras/applications/`: names the Files previewer "Quick Look" in the menu bar and dock (Space previews a file in Files; needs `gnome-sushi`).
 - `settings/`: the Blur my Shell glass settings (dock, menus, menu bar, app windows), Dash to Dock layout, and the desktop settings below.
 - `sounds/macos-look/`: a sound theme of Mac-style sounds, made from scratch by `tools/make-sounds.py`: a camera shutter for screenshots, a paper crumple for the Trash, a soft pop for volume, a tink and a boop for alerts, struck glass for notifications and a chime for the charger. Events a Mac makes no sound for (logging in, plugging in a USB stick) are silent; the rest fall back to Yaru.

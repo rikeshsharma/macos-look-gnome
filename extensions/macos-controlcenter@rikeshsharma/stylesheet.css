@@ -124,7 +124,7 @@
 }
 #uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle:checked .quick-toggle-icon {
   color: #ffffff;
-  background-color: #0a84ff;
+  background-color: -st-accent-color;
 }
 
 #uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle .quick-toggle-title {
@@ -251,12 +251,12 @@
   background-color: rgba(255, 255, 255, 0.16);
 }
 #uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-menu .header .icon.active {
-  background-color: #0a84ff;
+  background-color: -st-accent-color;
   color: #ffffff;
 }
 #uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-menu .popup-menu-item {
   border-radius: 8px;
 }
 #uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-menu .popup-menu-item:hover {
-  background-color: rgba(10, 132, 255, 0.85);
+  background-color: st-transparentize(-st-accent-color, 0.15);
 }
