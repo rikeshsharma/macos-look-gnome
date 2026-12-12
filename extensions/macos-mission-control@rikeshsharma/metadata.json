@@ -1,0 +1,10 @@
+{
+  "uuid": "macos-mission-control@rikeshsharma",
+  "name": "macOS-style Mission Control and Launchpad",
+  "description": "Mission Control: windows spread over the dimmed wallpaper with a Spaces bar on top, no search field or workspace card. Launchpad: the windows fade, the wallpaper blurs and the app grid zooms in, with a small search field; Esc or a click on empty space closes it.",
+  "shell-version": [
+    "50"
+  ],
+  "version": 1,
+  "url": "https://github.com/rikeshsharma/macos-look-gnome"
+}

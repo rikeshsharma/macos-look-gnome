@@ -1,6 +1,6 @@
 # macOS Look for GNOME
 
-Eight GNOME Shell extensions, plus matching GTK app styling and blur settings, that give a GNOME desktop the look of macOS 26 (Tahoe): a clear menu bar, a Liquid Glass dock and menus, a Control Center–style Quick Settings panel, a macOS lock screen, desktop widgets, a Super+Space Spotlight search, a Super+V clipboard history, and text that turns black or white depending on what's behind it.
+Nine GNOME Shell extensions, plus matching GTK app styling and blur settings, that give a GNOME desktop the look of macOS 26 (Tahoe): a clear menu bar, a Liquid Glass dock and menus, a Control Center–style Quick Settings panel, a macOS lock screen, desktop widgets, Mission Control and Launchpad, a Super+Space Spotlight search, a Super+V clipboard history, and text that turns black or white depending on what's behind it.
 
 ![Desktop with the clear menu bar, Liquid Glass dock and desktop icon](docs/screenshots/desktop.png)
 
@@ -38,6 +38,14 @@ Eight GNOME Shell extensions, plus matching GTK app styling and blur settings, t
 
 ![Clipboard history with an image selected](docs/screenshots/clipboard.png)
 
+**Mission Control**: Super shows your windows spread out over the wallpaper, with a Spaces bar of desktops along the top. No search field and no workspace card; hover a window for its title.
+
+![Mission Control with windows spread over the wallpaper and the Spaces bar](docs/screenshots/mission-control.png)
+
+**Launchpad**: Super+A or the dock's apps button fades the windows away, blurs the wallpaper and zooms in the app grid, with a small Search field on top. Esc or a click on an empty spot goes back to the desktop.
+
+![Launchpad over the blurred wallpaper](docs/screenshots/launchpad.png)
+
 **Spotlight**: Super+Space opens a search bar over your windows, without the full-screen overview. It finds apps, settings, files and folders, and answers sums and conversions as you type.
 
 ![Spotlight search with Top Hit, applications and other results](docs/screenshots/spotlight.png)
@@ -58,6 +66,7 @@ Eight GNOME Shell extensions, plus matching GTK app styling and blur settings, t
 | `macos-lockscreen@rikeshsharma` | Lock and login screen: date and large clock at the top, avatar, name and password field at the bottom, sharp wallpaper |
 | `macos-adaptive-contrast@rikeshsharma` | Text and icons go black on light backgrounds and white on dark ones, judged on what is really behind the bar, menus and banners; also switches desktop-icon label colours |
 | `macos-clipboard@rikeshsharma` | Clipboard history on Super+V: text, links and images, search, pin, preview; Enter or click pastes into the previous app. Stored only on your computer; password-manager copies are skipped |
+| `macos-mission-control@rikeshsharma` | Mission Control and Launchpad: restyles the overview (windows over the dimmed wallpaper, an always-on Spaces bar, no window icons or search field) and the app grid (blurred wallpaper, zoom-in, small search field, Esc or click to close) |
 | `macos-spotlight@rikeshsharma` | Spotlight on Super+Space: a centered glass search bar with Top Hit, Calculator, Applications, System Settings, Documents & Folders and the other GNOME search providers; Enter opens, Ctrl+Enter shows a file in Files |
 | `macos-widgets@rikeshsharma` | Desktop widgets on wallpaper glass: Calendar, Weather, Screen Time, Batteries, Resources (CPU, memory, Wi-Fi, network speed). Drag to move; right-click for Small / Medium / Large or Reset Widgets |
 
@@ -112,6 +121,12 @@ It copies the extension and a wallpaper into system folders, because the login s
 - **Ctrl+P** or the pin button pins an item: pinned items stay at the top and are never removed by **Clear** or the 100-item limit. **Shift+Delete** or the × button deletes one item.
 - Super+V is GNOME's Notifications shortcut by default. While the extension is on, Notifications stay on **Super+M**; turning the extension off gives Super+V back.
 - **Privacy**: the history is kept only in `~/.local/share/macos-clipboard`, readable by you alone. Copies a password manager marks as secret, or made while a password manager is the focused app (KeePassXC, Bitwarden, 1Password, Secrets, Seahorse and others), are not recorded. `uninstall.sh` deletes the history.
+
+## Mission Control and Launchpad
+
+- **Mission Control**: press **Super**, swipe up with three fingers, or use the top-left logo. Click a window to go to it; drag a window onto a desktop in the Spaces bar to move it there; the empty desktop at the end of the bar is a new one.
+- **Launchpad**: **Super+A** or the dock's apps button. Type to search; **Esc** or a click on empty space goes back to the desktop.
+- Both follow GNOME's own overview, so touchpad gestures and the keyboard work as before; turning the extension off brings back the standard overview.
 
 ## Spotlight
 

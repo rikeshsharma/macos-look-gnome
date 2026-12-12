@@ -1,0 +1,52 @@
+/* macOS-style Mission Control and Launchpad.
+ * Same tokens as the other extensions (docs/PLAN.md): glass rgba(255,255,255,.12-.20),
+ * hairline rgba(255,255,255,.20), selection #0a84ff, white text.
+ * Selectors are one class more specific than macos-glass-shell's overview rules.
+ */
+
+/* Launchpad's search field: a small pill at the top centre */
+#uiGroup #overviewGroup .search-entry.macos-launchpad-search {
+  width: 15em;
+  padding: 5px 12px;
+  margin-top: 6px;
+  border-radius: 99px;
+  font-size: 13px;
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+#uiGroup #overviewGroup .search-entry.macos-launchpad-search:focus {
+  background-color: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(10, 132, 255, 0.85) !important;
+}
+#uiGroup #overviewGroup .search-entry.macos-launchpad-search StLabel.hint-text {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* Spaces bar: desktops as rounded previews with a soft shadow, the current one outlined */
+#uiGroup #overviewGroup .workspace-thumbnails.workspace-thumbnails {
+  padding: 10px 0 4px 0;
+  spacing: 14px;
+}
+#uiGroup #overviewGroup .workspace-thumbnails .workspace-thumbnail.workspace-thumbnail {
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+#uiGroup #overviewGroup .workspace-thumbnail-indicator.workspace-thumbnail-indicator {
+  border: 3px solid rgba(255, 255, 255, 0.92);
+  border-radius: 10px;
+  padding: 2px;
+}
+
+/* Launchpad icons: bigger labels, no tile behind them unless focused by keyboard */
+#uiGroup #overviewGroup .app-grid .overview-tile:hover,
+#uiGroup #overviewGroup .app-grid .overview-tile:active {
+  background-color: transparent !important;
+}
+#uiGroup #overviewGroup .app-grid .overview-tile:active .overview-icon {
+  opacity: 0.7;
+}
+#uiGroup #overviewGroup .app-grid .overview-tile .overview-icon-label {
+  font-size: 13px;
+  font-weight: 500;
+}
