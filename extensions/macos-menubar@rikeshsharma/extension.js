@@ -4,6 +4,8 @@
 //  right: status icons, then the date and time at the far right
 // Everything is undone in disable().
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
@@ -12,6 +14,38 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+
+const LOGO = 'distributor-logo-symbolic';
+
+// The distro logo from the icon theme; themes such as WhiteSur don't have one and
+// don't inherit the distro's theme, so then take the file from any installed theme
+// (the distro's own first). St recolours it like any symbolic icon.
+function logoIcon() {
+    if (new St.IconTheme().has_icon(LOGO))
+        return new Gio.ThemedIcon({name: LOGO});
+    const preferred = ['Yaru', 'Adwaita', 'hicolor'];
+    for (const dir of [GLib.get_user_data_dir(), ...GLib.get_system_data_dirs()]) {
+        const icons = Gio.File.new_for_path(GLib.build_filenamev([dir, 'icons']));
+        let themes = [];
+        try {
+            const e = icons.enumerate_children('standard::name', Gio.FileQueryInfoFlags.NONE, null);
+            for (let info; (info = e.next_file(null));)
+                themes.push(info.get_name());
+        } catch {
+            continue;
+        }
+        const rank = t => (i => (i < 0 ? preferred.length : i))(preferred.findIndex(p => t.startsWith(p)));
+        themes = themes.sort((a, b) => rank(a) - rank(b));
+        for (const theme of themes) {
+            for (const sub of ['scalable/places', 'scalable/apps', 'symbolic/places', 'scalable/status']) {
+                const file = icons.resolve_relative_path(`${theme}/${sub}/${LOGO}.svg`);
+                if (file.query_exists(null))
+                    return new Gio.FileIcon({file});
+            }
+        }
+    }
+    return new Gio.ThemedIcon({name: 'start-here-symbolic'});
+}
 
 const AppMenuButton = GObject.registerClass(
 class AppMenuButton extends PanelMenu.Button {
@@ -36,7 +70,18 @@ class AppMenuButton extends PanelMenu.Button {
         this._focusId = this._tracker.connect('notify::focus-app', () => this._sync());
         this._showingId = Main.overview.connect('showing', () => this._sync());
         this._hidingId = Main.overview.connect('hidden', () => this._sync());
+        // also when the panel destroys it from C, where destroy() below isn't called
+        this.connect('destroy', () => this._disconnect());
         this._sync();
+    }
+
+    _disconnect() {
+        if (!this._focusId)
+            return;
+        this._tracker.disconnect(this._focusId);
+        Main.overview.disconnect(this._showingId);
+        Main.overview.disconnect(this._hidingId);
+        this._focusId = this._showingId = this._hidingId = 0;
     }
 
     _sync() {
@@ -54,9 +99,7 @@ class AppMenuButton extends PanelMenu.Button {
     }
 
     destroy() {
-        this._tracker.disconnect(this._focusId);
-        Main.overview.disconnect(this._showingId);
-        Main.overview.disconnect(this._hidingId);
+        this._disconnect();
         super.destroy();
     }
 });
@@ -71,9 +114,13 @@ export default class MacMenuBar extends Extension {
         this._dots = this._activities.get_first_child();
         this._dots?.hide();
         this._logo = new St.Icon({
-            icon_name: 'distributor-logo-symbolic',
+            gicon: logoIcon(),
             style_class: 'macos-logo',
             y_align: Clutter.ActorAlign.CENTER,
+        });
+        this._themeId = St.TextureCache.get_default().connect('icon-theme-changed', () => {
+            if (this._logo)
+                this._logo.gicon = logoIcon();
         });
         // PanelMenu.ButtonBox only lays out its first child, so the logo goes first
         this._activities.insert_child_at_index(this._logo, 0);
@@ -111,6 +158,10 @@ export default class MacMenuBar extends Extension {
         this._appMenu?.destroy();
         this._appMenu = null;
 
+        if (this._themeId) {
+            St.TextureCache.get_default().disconnect(this._themeId);
+            this._themeId = 0;
+        }
         this._logo?.destroy();
         this._logo = null;
         this._dots?.show();
