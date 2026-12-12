@@ -1,0 +1,10 @@
+{
+  "uuid": "macos-sounds@rikeshsharma",
+  "name": "macOS-style Trash Sounds",
+  "description": "Plays a paper crumple when the Trash is emptied and a soft rustle when something is moved to it, like a Mac.",
+  "shell-version": [
+    "50"
+  ],
+  "version": 1,
+  "url": "https://github.com/rikeshsharma/macos-look-gnome"
+}

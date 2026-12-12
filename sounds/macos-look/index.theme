@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=macOS Look
+Comment=Mac-style sounds for macOS Look for GNOME (original, synthesized)
+Inherits=Yaru,freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

@@ -104,8 +104,13 @@ EOF
     echo "  $f"
 done
 
-echo "Restoring Blur my Shell and Dash to Dock settings"
+echo "Restoring Blur my Shell, Dash to Dock and desktop settings"
 python3 -I "$SRC/tools/apply-settings.py" revert "$BACKUP"
+
+echo "Removing the macOS cursor and sounds"
+DATA=${XDG_DATA_HOME:-$HOME/.local/share}
+rm -rf "$DATA/sounds/macos-look"
+"$SRC/tools/install-cursor.sh" --remove
 
 [ -d "$BACKUP" ] && rm -rf "$BACKUP"
 echo

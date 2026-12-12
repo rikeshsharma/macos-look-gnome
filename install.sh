@@ -17,6 +17,7 @@ BEGIN='/* >>> macos-look-gnome >>> (managed by install.sh, removed by uninstall.
 END='/* <<< macos-look-gnome <<< */'
 
 WITH_GTK=1
+DATA=${XDG_DATA_HOME:-$HOME/.local/share}
 for arg in "$@"; do
     case $arg in
         --no-gtk) WITH_GTK=0 ;;
@@ -38,6 +39,8 @@ have_ext() { [ -d "$EXT_DIR/$1" ] || [ -d "/usr/share/gnome-shell/extensions/$1"
 have_ext blur-my-shell@aunetx || warn "Blur my Shell is not installed: no glass blur (https://extensions.gnome.org/extension/3193/)."
 have_ext dash-to-dock@micxgx.gmail.com || have_ext ubuntu-dock@ubuntu.com \
     || warn "Dash to Dock is not installed: the dock styling has nothing to style (https://extensions.gnome.org/extension/307/)."
+fc-list : family | grep -qx 'Inter' \
+    || warn "The Inter font is not installed: keeping your font (sudo apt install fonts-inter)."
 
 mkdir -p "$BACKUP" "$EXT_DIR"
 [ -f "$BACKUP/enabled-extensions.txt" ] || gsettings get org.gnome.shell enabled-extensions > "$BACKUP/enabled-extensions.txt"
@@ -67,7 +70,18 @@ if [ "$WITH_GTK" = 1 ]; then
     done
 fi
 
-echo "Applying Blur my Shell and Dash to Dock settings"
+echo "Adding the macOS cursor and sounds"
+rm -rf "$DATA/sounds/macos-look"
+mkdir -p "$DATA/sounds"
+cp -r "$SRC/sounds/macos-look" "$DATA/sounds/macos-look"
+echo "  sounds: $DATA/sounds/macos-look"
+if "$SRC/tools/install-cursor.sh"; then
+    echo "  cursor: $DATA/icons/macOS"
+else
+    warn "Could not download the macOS cursor theme: keeping your cursor."
+fi
+
+echo "Applying Blur my Shell, Dash to Dock and desktop settings"
 python3 -I "$SRC/tools/apply-settings.py" apply "$BACKUP"
 
 echo "Enabling extensions"

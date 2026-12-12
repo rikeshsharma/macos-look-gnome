@@ -1,6 +1,6 @@
 # macOS Look for GNOME
 
-Eleven GNOME Shell extensions, plus matching GTK app styling and blur settings, that give a GNOME desktop the look of macOS 26 (Tahoe): a clear menu bar, a Liquid Glass dock and menus, a Control Center–style Quick Settings panel, a macOS lock screen, desktop widgets, Mission Control and Launchpad, Cmd-style shortcuts with a macOS app switcher, a Super+Space Spotlight search, a Super+V clipboard history, the Genie minimize effect, and text that turns black or white depending on what's behind it.
+Twelve GNOME Shell extensions, plus matching GTK app styling, blur settings, a Mac cursor and Mac-style sounds, that give a GNOME desktop the look of macOS 26 (Tahoe): a clear menu bar, a Liquid Glass dock and menus, a Control Center–style Quick Settings panel, a macOS lock screen, desktop widgets, Mission Control and Launchpad, Cmd-style shortcuts with a macOS app switcher, a Super+Space Spotlight search, a Super+V clipboard history, the Genie minimize effect, and text that turns black or white depending on what's behind it.
 
 ![Desktop with the clear menu bar, Liquid Glass dock and desktop icon](docs/screenshots/desktop.png)
 
@@ -58,6 +58,8 @@ Eleven GNOME Shell extensions, plus matching GTK app styling and blur settings, 
 
 ![Spotlight search with Top Hit, applications and other results](docs/screenshots/spotlight.png)
 
+**Cursor and sounds**: the macOS pointer, and Mac-style sounds for screenshots, the Trash, volume, alerts and notifications.
+
 **Desktop icons**: Finder-style selection, a grey square behind the icon and the name in a blue pill.
 
 ![Selected desktop icon](docs/screenshots/desktop-icon.png)
@@ -77,13 +79,17 @@ Eleven GNOME Shell extensions, plus matching GTK app styling and blur settings, 
 | `macos-minimize@rikeshsharma` | macOS minimize animation: Genie (default) or Scale, into the window's dock icon and back out; hold Shift while minimizing for slow motion |
 | `macos-mission-control@rikeshsharma` | Mission Control and Launchpad: restyles the overview (windows over the dimmed wallpaper, an always-on Spaces bar, no window icons or search field) and the app grid (blurred wallpaper, zoom-in, small search field, Esc or click to close) |
 | `macos-shortcuts@rikeshsharma` | Cmd-style shortcuts on Super (quit, close, hide, hide others, full screen, lock) and a macOS-style Super+Tab app switcher: big icons, the selected app's name, Q quits and H hides while it's open |
+| `macos-sounds@rikeshsharma` | Trash sounds: a paper crumple when the Trash is emptied and a soft rustle when something is moved to it, from any app (Files on GNOME 50 plays none) |
 | `macos-spotlight@rikeshsharma` | Spotlight on Super+Space: a centered glass search bar with Top Hit, Calculator, Applications, System Settings, Documents & Folders and the other GNOME search providers; Enter opens, Ctrl+Enter shows a file in Files |
 | `macos-widgets@rikeshsharma` | Desktop widgets on wallpaper glass: Calendar, Weather, Screen Time, Batteries, Resources (CPU, memory, Wi-Fi, network speed). Drag to move; right-click for Small / Medium / Large or Reset Widgets |
 
 Also included:
 
 - `gtk/`: GTK 3 and GTK 4/libadwaita styling for apps: red/yellow/green window buttons, see-through sidebars, the macOS blue accent, Finder-style desktop icon selection.
-- `settings/`: the Blur my Shell glass settings (dock, menus, menu bar, app windows) and Dash to Dock layout.
+- `settings/`: the Blur my Shell glass settings (dock, menus, menu bar, app windows), Dash to Dock layout, and the desktop settings below.
+- `sounds/macos-look/`: a sound theme of Mac-style sounds, made from scratch by `tools/make-sounds.py`: a camera shutter for screenshots, a paper crumple for the Trash, a soft pop for volume, a tink and a boop for alerts, struck glass for notifications and a chime for the charger. Events a Mac makes no sound for (logging in, plugging in a USB stick) are silent; the rest fall back to Yaru.
+- The [macOS cursor theme](https://github.com/ful1e5/apple_cursor) by ful1e5 (GPL-3.0), downloaded by `tools/install-cursor.sh` at a pinned version and checked against its SHA-256.
+- The [Inter](https://rsms.me/inter/) font, the closest free match to SF Pro, for the interface and window titles, if it is installed (`sudo apt install fonts-inter`).
 - `extras/kitty.conf`: optional see-through kitty terminal.
 
 ## Requirements
@@ -93,6 +99,7 @@ Also included:
 - [Dash to Dock](https://extensions.gnome.org/extension/307/) (or Ubuntu Dock) for the dock
 - Optional: Desktop Icons NG (ding), for the desktop icon styling
 - Dark mode is the main target (`Settings → Appearance → Dark`)
+- Optional: `fonts-inter` for the SF-style font, and an internet connection for the cursor
 
 ## Install
 
@@ -104,7 +111,7 @@ cd macos-look-gnome
 
 Then log out and back in.
 
-`install.sh` copies the extensions to `~/.local/share/gnome-shell/extensions`, adds the GTK styling to `~/.config/gtk-{3,4}.0/gtk.css` between marker comments (your own rules are kept), applies the Blur my Shell and Dash to Dock settings, and enables the extensions. Everything it changes is backed up to `~/.local/share/macos-look-gnome/backup`.
+`install.sh` copies the extensions to `~/.local/share/gnome-shell/extensions`, adds the GTK styling to `~/.config/gtk-{3,4}.0/gtk.css` between marker comments (your own rules are kept), installs the sound theme and the cursor, applies the Blur my Shell, Dash to Dock and desktop settings (cursor, font, sounds), and enables the extensions. Everything it changes is backed up to `~/.local/share/macos-look-gnome/backup`.
 
 ### Login screen (optional, needs sudo)
 
@@ -182,7 +189,7 @@ Super is in the same place as Cmd on a Mac keyboard, so the Mac shortcuts use it
 ./uninstall.sh
 ```
 
-Removes the extensions, the widgets' saved data, the clipboard history and the GTK styling, gives Super+V back to Notifications Super+Space back to layout switching, Super+H back to Minimize and Super+Q back to Dash to Dock, restores your previous Blur my Shell and Dash to Dock settings, then asks you to log out and back in.
+Removes the extensions, the widgets' saved data, the clipboard history and the GTK styling, gives Super+V back to Notifications Super+Space back to layout switching, Super+H back to Minimize and Super+Q back to Dash to Dock, restores your previous Blur my Shell, Dash to Dock and desktop settings (cursor, font, sounds), removes the cursor and sound theme it installed, then asks you to log out and back in.
 
 ## Development
 
@@ -206,7 +213,7 @@ The licence covers only what this project made. It does not cover the third-part
 
 **Trademarks.** Apple, macOS, Finder and Liquid Glass are trademarks of Apple Inc., registered in the U.S. and other countries. They are used here only to describe the look this project imitates, not to suggest any connection with Apple.
 
-**No Apple material is included.** Every file in this repository was written for this project. It contains no Apple artwork, icons, fonts, wallpapers, logos or code. The menu bar shows your Linux distribution's logo from your icon theme, never the Apple logo.
+**No Apple material is included.** Every file in this repository was written for this project. It contains no Apple artwork, icons, fonts, wallpapers, sounds, logos or code. The sounds are synthesized from scratch by `tools/make-sounds.py`. The cursor theme is downloaded from its own third-party project (GPL-3.0), not from Apple. The menu bar shows your Linux distribution's logo from your icon theme, never the Apple logo.
 
 **Wallpapers in the screenshots.**
 
