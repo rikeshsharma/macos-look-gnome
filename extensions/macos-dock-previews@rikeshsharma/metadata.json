@@ -1,0 +1,13 @@
+{
+  "uuid": "macos-dock-previews@rikeshsharma",
+  "name": "macOS-style Dock Previews",
+  "description": "Rest the pointer on an app in the dock to see its windows live; click one to go to it, or close it from there.",
+  "shell-version": [
+    "50"
+  ],
+  "session-modes": [
+    "user"
+  ],
+  "version": 1,
+  "url": "https://github.com/rikeshsharma/macos-look-gnome"
+}

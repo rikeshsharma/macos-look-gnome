@@ -119,3 +119,21 @@
 #macosSpotlight .macos-spotlight-icon StIcon {
   color: rgba(255, 255, 255, 0.85);
 }
+
+/* actions: a white symbol on a grey rounded square, like macOS's settings icons */
+#macosSpotlight .macos-spotlight-icon .macos-spotlight-action-icon {
+  color: #ffffff;
+  border-radius: 7px;
+  background-color: rgba(255, 255, 255, 0.18);
+}
+#macosSpotlight .macos-spotlight-row:selected .macos-spotlight-action-icon {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+/* the running timer in the top bar */
+#panel .macos-timer-button {
+  spacing: 4px;
+}
+#panel .macos-timer-time {
+  font-feature-settings: "tnum";
+}

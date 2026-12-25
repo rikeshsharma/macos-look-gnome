@@ -9,5 +9,9 @@
       <default>[]</default>
       <summary>Shortcuts removed from switch-input-source, given back on disable</summary>
     </key>
+    <key name="timers" type="a(sdds)">
+      <default>[]</default>
+      <summary>Running timers: id, end (Unix time), length in seconds, name</summary>
+    </key>
   </schema>
 </schemalist>

@@ -1,0 +1,57 @@
+/* macOS-style Dock Previews: the same glass as Spotlight and the clipboard history,
+ * with more smoke: it often stands over white windows, and its titles are small. */
+#macosDockPreviews {
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+  color: rgba(255, 255, 255, 0.95);
+  padding: 0;
+}
+/* the smoke: Blur my Shell takes over the panel's own background */
+#macosDockPreviews .macos-preview-row {
+  spacing: 4px;
+  padding: 8px;
+  border-radius: 19px;
+  background-color: rgba(18, 20, 26, 0.52);
+}
+#macosDockPreviews .macos-preview-tile {
+  border-radius: 13px;
+  padding: 8px;
+  spacing: 7px;
+  background-color: rgba(255, 255, 255, 0);
+  transition-duration: 120ms;
+}
+#macosDockPreviews .macos-preview-tile:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+#macosDockPreviews .macos-preview-tile:active {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+#macosDockPreviews .macos-preview-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.95);
+}
+#macosDockPreviews .macos-preview-tile.minimized .macos-preview-title {
+  color: rgba(255, 255, 255, 0.60);
+}
+#macosDockPreviews .macos-preview-close {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 10px;
+  color: #ffffff;
+  background-color: rgba(40, 40, 44, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+#macosDockPreviews .macos-preview-close:hover {
+  background-color: #ff5f57;
+}
+#macosDockPreviews .macos-preview-close StIcon {
+  icon-size: 10px;
+}
+#macosDockPreviews .macos-preview-more {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.65);
+  padding: 0 10px;
+}

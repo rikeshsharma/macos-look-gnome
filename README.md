@@ -77,13 +77,14 @@ Twelve GNOME Shell extensions, plus matching GTK app styling, blur settings, a M
 | `macos-adaptive-contrast@rikeshsharma` | Text and icons go black on light backgrounds and white on dark ones, judged on what is really behind the bar, menus and banners; also switches desktop-icon label colours |
 | `macos-clipboard@rikeshsharma` | Clipboard history on Super+V: text, links and images, search, pin, preview; Enter or click pastes into the previous app. Stored only on your computer; password-manager copies are skipped |
 | `macos-minimize@rikeshsharma` | macOS minimize animation: Genie (default) or Scale, into the window's dock icon and back out; hold Shift while minimizing for slow motion |
+| `macos-dock-previews@rikeshsharma` | Rest the pointer on an app in the dock to see its windows live; click one to go to it, or close it from there |
 | `macos-hot-corners@rikeshsharma` | Hot corners: Mission Control, Launchpad, Notification Center, Control Center, Desktop, Spotlight or Lock Screen for each corner of the screen |
 | `macos-mission-control@rikeshsharma` | Mission Control and Launchpad: restyles the overview (windows over the dimmed wallpaper, an always-on Spaces bar, no window icons or search field) and the app grid (blurred wallpaper, zoom-in, small search field, Esc or click to close) |
 | `macos-notifications@rikeshsharma` | Notification Center as one column that slides in from the right edge, notifications grouped by app above the calendar; banners at the top right |
 | `macos-screenshots@rikeshsharma` | Super+Shift+3/4/5 screenshots with a floating thumbnail to mark up, drag into an app or delete; includes the Markup app |
 | `macos-shortcuts@rikeshsharma` | Cmd-style shortcuts on Super (quit, close, hide, hide others, full screen, lock) and a macOS-style Super+Tab app switcher: big icons, the selected app's name, Q quits and H hides while it's open |
 | `macos-sounds@rikeshsharma` | Trash sounds: a paper crumple when the Trash is emptied and a soft rustle when something is moved to it, from any app (Files on GNOME 50 plays none) |
-| `macos-spotlight@rikeshsharma` | Spotlight on Super+Space: a centered glass search bar with Top Hit, Calculator, Applications, System Settings, Documents & Folders and the other GNOME search providers; Enter opens, Ctrl+Enter shows a file in Files |
+| `macos-spotlight@rikeshsharma` | Spotlight on Super+Space: a centered glass search bar with Top Hit, Calculator, Applications, System Settings, Documents & Folders and the other GNOME search providers, and actions like `dark mode` or `timer 10m`; Enter opens, Ctrl+Enter shows a file in Files |
 | `macos-widgets@rikeshsharma` | Desktop widgets on wallpaper glass: Calendar, Weather, Screen Time, Batteries, Resources (CPU, memory, Wi-Fi, network speed). Drag to move; right-click for size, add and remove |
 
 Also included:
@@ -181,7 +182,27 @@ Super is in the same place as Cmd on a Mac keyboard, so the Mac shortcuts use it
 
 - Super+H is GNOME's Minimize and Super+Q shows Dash to Dock's app numbers by default; the extension takes both while it's on and gives them back when it's turned off. Copy, paste and other in-app shortcuts stay on Ctrl.
 
-## Screenshots
+## Spotlight actions
+
+Spotlight (Super+Space) also does things. Type a command and press Enter:
+
+| Type | It does |
+|---|---|
+| `dark mode`, `light mode` | Changes the appearance |
+| `wifi off`, `bluetooth on`, `airplane mode`, `night light`, `dnd` | Turns it on or off; without *on* or *off* it switches |
+| `volume 40`, `mute`, `unmute`, `brightness 70` | Sets the level |
+| `power saver`, `balanced`, `performance` | Changes the power mode |
+| `timer 10m tea`, `timer 1h 30m`, `timer 1:30` | Starts a timer; it counts down in the top bar, where you can cancel it |
+| `quit chrome`, `hide chrome` | Quits an app (it can still ask you to save) or minimizes its windows |
+| `empty trash` | Empties the Trash, after asking |
+
+Timers are remembered when you lock, sleep or log out. One that ended meanwhile tells you when you are back.
+
+## Dock previews
+
+Rest the pointer on an open app in the dock and its windows appear above it, live. Click one to go to it; middle-click it, or press the × on it, to close it. Move along the dock to go from app to app.
+
+## Taking screenshots
 
 - **Super+Shift+3** captures the screen. **Super+Shift+4** lets you drag an area; press **Space** first to click a window instead; **Esc** cancels. **Super+Shift+5** opens the options, including screen recording.
 - Each screenshot is saved in `Pictures/Screenshots` and copied. A thumbnail floats at the bottom right for a few seconds: click it to open **Markup**, drag it onto a window to paste it there (a terminal gets the file's path), flick it right to put it away, or hover for **Show in Files** and **Delete**. The Print key shows it too.

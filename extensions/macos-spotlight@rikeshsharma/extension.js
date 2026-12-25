@@ -3,7 +3,8 @@
 //
 // Super+Space opens a Liquid Glass search bar in the middle of the screen, over
 // whatever is open (no overview). Results stream in below it as you type:
-//   Top Hit, Calculator, Applications, then GNOME's search providers in their
+//   Top Hit, Calculator, Actions ("dark mode", "timer 10m", "quit chrome", see
+//   actions.js), Applications, then GNOME's search providers in their
 //   usual order (Settings, Files, Characters, Clocks, ...), so whatever the
 //   overview can find, Spotlight finds too.
 // Up/Down move, Enter opens, Ctrl+Enter shows a file in Files, Esc clears and
@@ -29,7 +30,9 @@ import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.j
 import {AppSearchProvider} from 'resource:///org/gnome/shell/ui/appDisplay.js';
 import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/animationUtils.js';
 
+import {findActions} from './actions.js';
 import {evaluate, format} from './calc.js';
+import {Timers} from './timers.js';
 import {popIn, popOut} from './motion.js';
 
 const WM_KEYBINDINGS = 'org.gnome.desktop.wm.keybindings';
@@ -86,7 +89,8 @@ function highlight(text, words) {
 }
 
 class SpotlightPanel {
-    constructor() {
+    constructor(timers) {
+        this._timers = timers;
         this._open = false;
         this._rows = [];
         this._selected = -1;
@@ -346,6 +350,11 @@ class SpotlightPanel {
             });
         }
 
+        const actions = this._calc === null ? findActions(text, this._timers) : [];
+        const strong = actions.some(a => a.strong);
+        if (strong)
+            sections.push({title: 'Actions', items: actions});
+
         const apps = this._sections.get('applications');
         if (apps?.metas.length) {
             sections.push({
@@ -368,6 +377,9 @@ class SpotlightPanel {
                 }),
             });
         }
+
+        if (actions.length && !strong)
+            sections.push({title: 'Actions', items: actions});
 
         const ordered = [
             ...this._remote.filter(p => !MINOR_IDS.includes(p.id)),
@@ -400,7 +412,7 @@ class SpotlightPanel {
         if (this._calc === null && first) {
             const words0 = words.join(' ').toLowerCase();
             const appSection = sections.find(s => s.title === 'Applications');
-            const best = appSection?.items.find(i => i.name.toLowerCase().startsWith(words0)) ??
+            const best = actions.find(a => a.strong) ?? appSection?.items.find(i => i.name.toLowerCase().startsWith(words0)) ??
                 appSection?.items[0] ?? first.items[0];
             const owner = sections.find(s => s.items.includes(best));
             owner.items = owner.items.filter(i => i !== best);
@@ -563,6 +575,11 @@ class SpotlightPanel {
         const item = this._rows[index]?.item;
         if (!item)
             return;
+        if (item.fill) { // needs a bit more: write it in the field and let them go on
+            this._entry.text = item.fill;
+            this._entry.clutter_text.set_cursor_position(-1);
+            return;
+        }
         this.close();
         try {
             if (reveal && item.reveal)
@@ -633,7 +650,8 @@ class SpotlightPanel {
 export default class MacosSpotlightExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
-        this._panel = new SpotlightPanel();
+        this._timers = new Timers(this._settings);
+        this._panel = new SpotlightPanel(this._timers);
         this._takeShortcut();
         Main.wm.addKeybinding('toggle-spotlight', this._settings, Meta.KeyBindingFlags.NONE,
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW, () => {
@@ -652,6 +670,8 @@ export default class MacosSpotlightExtension extends Extension {
         Main.sessionMode.disconnect(this._sessionId);
         this._panel.destroy();
         this._panel = null;
+        this._timers.destroy();
+        this._timers = null;
         this._settings = null;
     }
 
