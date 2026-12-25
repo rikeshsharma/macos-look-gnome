@@ -81,7 +81,7 @@ Twelve GNOME Shell extensions, plus matching GTK app styling, blur settings, a M
 | `macos-shortcuts@rikeshsharma` | Cmd-style shortcuts on Super (quit, close, hide, hide others, full screen, lock) and a macOS-style Super+Tab app switcher: big icons, the selected app's name, Q quits and H hides while it's open |
 | `macos-sounds@rikeshsharma` | Trash sounds: a paper crumple when the Trash is emptied and a soft rustle when something is moved to it, from any app (Files on GNOME 50 plays none) |
 | `macos-spotlight@rikeshsharma` | Spotlight on Super+Space: a centered glass search bar with Top Hit, Calculator, Applications, System Settings, Documents & Folders and the other GNOME search providers; Enter opens, Ctrl+Enter shows a file in Files |
-| `macos-widgets@rikeshsharma` | Desktop widgets on wallpaper glass: Calendar, Weather, Screen Time, Batteries, Resources (CPU, memory, Wi-Fi, network speed). Drag to move; right-click for Small / Medium / Large or Reset Widgets |
+| `macos-widgets@rikeshsharma` | Desktop widgets on wallpaper glass: Calendar, Weather, Screen Time, Batteries, Resources (CPU, memory, Wi-Fi, network speed). Drag to move; right-click for size, add and remove |
 
 Also included:
 
@@ -139,7 +139,8 @@ It installs a Plymouth theme, makes it the default and rebuilds the initramfs; i
 ## Desktop widgets
 
 - **Move**: drag a widget anywhere on the desktop. It snaps to a grid and never lands on another widget.
-- **Resize**: right-click → **Small**, **Medium** or **Large**. **Reset Widgets** puts back the default sizes and layout.
+- **Resize**: right-click → **Small**, **Medium** or **Large**. **Reset Widgets** puts back every widget, with the default sizes and layout.
+- **Add or remove**: right-click → **Remove Widget** or **Add Widget**, or open **Edit Widgets** (also in Spotlight and Launchpad) for a switch per widget. A removed widget comes back where it was. Screen Time keeps recording while removed.
 - **Open**: click Batteries for Power settings, Resources for the Resources app (or System Monitor).
 - **Weather** needs Location Services: `Settings → Privacy & Security → Location`. Your location is found from nearby Wi-Fi networks; forecasts come from MET Norway. Temperatures are in °C unless you set `org.gnome.GWeather4 temperature-unit`.
 - **Screen Time** is recorded by the extension itself, from the moment it's installed: time in the focused app, not counting idle (2 minutes) or locked time. It stays on your computer.

@@ -79,6 +79,9 @@ else
     warn "Quick Look (Space in Files) needs gnome-sushi: sudo apt install gnome-sushi"
 fi
 
+mkdir -p "$DATA/applications"
+cp "$SRC/extras/applications/macos-widgets-edit.desktop" "$DATA/applications/"
+
 echo "Adding the macOS cursor and sounds"
 rm -rf "$DATA/sounds/macos-look"
 mkdir -p "$DATA/sounds"

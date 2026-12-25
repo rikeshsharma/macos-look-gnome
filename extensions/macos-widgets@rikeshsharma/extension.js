@@ -19,12 +19,15 @@
 // move opens the widget's app.
 //
 // Right-click a widget: Small / Medium / Large (macOS sizes; bigger sizes show more,
-// see each widget), and "Reset Widgets" for the default sizes and layout. A widget
-// that grows into another one moves to the nearest free spot.
+// see each widget). A widget that grows into another one moves to the nearest free
+// spot. "Remove Widget", "Add Widget", "Edit Widgets…" (prefs.js) and "Reset Widgets"
+// (every widget, default sizes and layout) are there too. The removed ids are kept in
+// removed.json, which prefs.js writes as well, so it is watched for changes.
 //
 // The glass behind each widget is the blurred wallpaper (see glass.js); it is redrawn
 // while a widget moves.
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
@@ -33,7 +36,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {SMALL, GAP, RADIUS, SIZE_NAMES, loadJSON, saveJSON} from './util.js';
+import {SMALL, GAP, RADIUS, SIZE_NAMES, stateDir, loadJSON, saveJSON} from './util.js';
 import {WallpaperGlass} from './glass.js';
 import {CalendarWidget} from './calendar.js';
 import {WeatherWidget} from './weather.js';
@@ -49,14 +52,16 @@ const GLASS_FRAME_MS = 33;        // redraw the glass of a moving widget ~30×/s
 const SETTLE_MS = 200;
 const LIFT = 1.03;                // scale while dragged
 const LAYOUT_FILE = 'layout.json';
+const REMOVED_FILE = 'removed.json';
 
-// [constructor, column, row] of the default layout
+// Every widget, with its column and row in the default layout. keepsRunning: a
+// removed widget is kept off screen instead of destroyed, so it goes on recording.
 const LAYOUT = [
-    [CalendarWidget, 0, 0],
-    [WeatherWidget, 1, 0],
-    [ScreenTimeWidget, 0, 1],
-    [BatteriesWidget, 0, 2],
-    [ResourcesWidget, 0, 3],
+    {id: 'calendar', title: 'Calendar', Ctor: CalendarWidget, col: 0, row: 0},
+    {id: 'weather', title: 'Weather', Ctor: WeatherWidget, col: 1, row: 0},
+    {id: 'screentime', title: 'Screen Time', Ctor: ScreenTimeWidget, col: 0, row: 1, keepsRunning: true},
+    {id: 'batteries', title: 'Batteries', Ctor: BatteriesWidget, col: 0, row: 2},
+    {id: 'resources', title: 'Resources', Ctor: ResourcesWidget, col: 0, row: 3},
 ];
 
 // Desktop Icons (DING) draws the desktop in a full-screen transparent window. The
@@ -91,24 +96,26 @@ export default class MacosWidgetsExtension extends Extension {
         for (const actor of global.window_group.get_children())
             this._onWindowAdded(actor);
 
-        this._widgets = [];
-        for (const [Ctor, col, row] of LAYOUT) {
-            let widget;
-            try {
-                widget = new Ctor();
-            } catch (e) {
-                console.error(`macos-widgets: ${Ctor.name} failed: ${e.message}\n${e.stack}`);
+        this._widgets = [];          // on the desktop
+        this._parked = new Map();    // removed but still running: id → widget
+        this._saved = loadJSON(LAYOUT_FILE, {});
+        const removed = this._removed();
+        for (const spec of LAYOUT) {
+            const off = removed.includes(spec.id);
+            if (off && !spec.keepsRunning)
                 continue;
+            const widget = this._create(spec);
+            if (!widget)
+                continue;
+            if (off) {
+                this._parked.set(spec.id, widget);
+            } else {
+                this._layer.add_child(widget.actor);
+                this._widgets.push(widget);
             }
-            widget.col = col;
-            widget.row = row;
-            this._layer.add_child(widget.actor);
-            this._widgets.push(widget);
-            this._attach(widget);
         }
 
         this._buildMenu();
-        this._saved = loadJSON(LAYOUT_FILE, {});
 
         this._glass = new WallpaperGlass(() => this._queueGlass());
         this._signals = [
@@ -125,6 +132,117 @@ export default class MacosWidgetsExtension extends Extension {
 
         this._relayout();
         this._restack();
+
+        const file = Gio.File.new_for_path(GLib.build_filenamev([stateDir(), REMOVED_FILE]));
+        this._fileMonitor = file.monitor_file(Gio.FileMonitorFlags.WATCH_MOVES, null);
+        this._fileMonitor.connect('changed', () => this._queueSync());
+    }
+
+    // ---------- adding and removing ----------
+
+    _create(spec) {
+        try {
+            const widget = new spec.Ctor();
+            widget.title = spec.title;
+            widget.col = spec.col;
+            widget.row = spec.row;
+            this._attach(widget);
+            return widget;
+        } catch (e) {
+            console.error(`macos-widgets: ${spec.id} failed: ${e.message}\n${e.stack}`);
+            return null;
+        }
+    }
+
+    _removed() {
+        const ids = loadJSON(REMOVED_FILE, []);
+        return Array.isArray(ids) ? ids : [];
+    }
+
+    _setRemoved(id, removed) {
+        const ids = this._removed().filter(v => v !== id);
+        if (removed)
+            ids.push(id);
+        saveJSON(REMOVED_FILE, ids);
+        this._sync();
+    }
+
+    _queueSync() {
+        if (this._syncId)
+            return;
+        this._syncId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this._syncId = 0;
+            this._sync();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    // Make the desktop match removed.json.
+    _sync() {
+        const removed = this._removed();
+        for (const spec of LAYOUT) {
+            const widget = this._widgets.find(w => w.id === spec.id);
+            if (widget && removed.includes(spec.id))
+                this._take(spec, widget);
+            else if (!widget && !removed.includes(spec.id))
+                this._add(spec);
+        }
+    }
+
+    _take(spec, w) {
+        if (this._press?.widget === w)
+            this._cancelPress();
+        this._stopGlassLoop(w);
+        w.actor.remove_all_transitions();
+        this._widgets = this._widgets.filter(v => v !== w);
+        if (this._menuWidget === w)
+            this._menuWidget = null;
+        if (spec.keepsRunning) {
+            this._layer.remove_child(w.actor);
+            this._parked.set(spec.id, w);
+        } else {
+            w.destroy();
+        }
+    }
+
+    // Back where it was if that spot is free, else the default spot, else the
+    // nearest free one; widgets already on the desktop don't move.
+    _add(spec) {
+        const w = this._parked.get(spec.id) ?? this._create(spec);
+        if (!w)
+            return;
+        this._parked.delete(spec.id);
+
+        const s = this._saved[spec.id];
+        const saved = Array.isArray(s) && s.length >= 2;
+        if (saved && SIZE_NAMES.includes(s[2]))
+            w.setSize(s[2]);
+        const free = p => {
+            const r = {x: p.x, y: p.y, w: w.width, h: w.height};
+            return this._fits(r) && !this._widgets.some(v => overlaps(r, {x: v.pos.x, y: v.pos.y, w: v.width, h: v.height}));
+        };
+        const candidates = saved ? [{x: s[0], y: s[1]}, this._defaultPos(w)] : [this._defaultPos(w)];
+        let pos = candidates.find(free) ?? this._freeSpot(w, candidates[0].x, candidates[0].y, this._widgets);
+        if (!pos && w.setSize('small'))
+            pos = this._freeSpot(w, candidates[0].x, candidates[0].y, this._widgets);
+        if (!pos) {
+            // no room: leave it removed
+            if (spec.keepsRunning)
+                this._parked.set(spec.id, w);
+            else
+                w.destroy();
+            Main.notify('Widgets', `There's no room for ${spec.title} on the desktop.`);
+            saveJSON(REMOVED_FILE, [...this._removed().filter(v => v !== spec.id), spec.id]);
+            return;
+        }
+
+        w.pos = pos;
+        this._layer.add_child(w.actor);
+        this._widgets.push(w);
+        const mon = this._monitor();
+        w.actor.set_position(mon.x + pos.x, mon.y + pos.y);
+        this._saveLayout();
+        this._queueGlass();
     }
 
     // ---------- geometry (all relative to the primary monitor) ----------
@@ -370,7 +488,9 @@ export default class MacosWidgetsExtension extends Extension {
     }
 
     _saveLayout() {
-        this._saved = Object.fromEntries(this._widgets.map(v => [v.id, [v.pos.x, v.pos.y, v.size]]));
+        // removed widgets keep their entry, so they come back where they were
+        for (const v of this._widgets)
+            this._saved[v.id] = [v.pos.x, v.pos.y, v.size];
         saveJSON(LAYOUT_FILE, this._saved);
     }
 
@@ -387,6 +507,13 @@ export default class MacosWidgetsExtension extends Extension {
             });
         }
         this._menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        this._menu.addAction('Remove Widget', () => {
+            if (this._menuWidget)
+                this._setRemoved(this._menuWidget.id, true);
+        });
+        this._addMenu = new PopupMenu.PopupSubMenuMenuItem('Add Widget');
+        this._menu.addMenuItem(this._addMenu);
+        this._menu.addAction('Edit Widgets…', () => this.openPreferences());
         this._menu.addAction('Reset Widgets', () => this._resetLayout());
         Main.uiGroup.add_child(this._menu.actor);
         this._menu.actor.hide();
@@ -398,6 +525,13 @@ export default class MacosWidgetsExtension extends Extension {
         this._menuWidget = w;
         for (const [size, item] of Object.entries(this._sizeItems))
             item.setOrnament(size === w.size ? PopupMenu.Ornament.CHECK : PopupMenu.Ornament.NO_DOT);
+        this._addMenu.menu.removeAll();
+        const removed = this._removed();
+        for (const {id, title} of LAYOUT) {
+            if (removed.includes(id))
+                this._addMenu.menu.addAction(title, () => this._setRemoved(id, false));
+        }
+        this._addMenu.visible = !this._addMenu.menu.isEmpty();
         const [x, y] = event.get_coords();
         this._menuAnchor.set_position(Math.round(x), Math.round(y));
         this._menu.open(BoxPointer.PopupAnimation.FULL);
@@ -439,6 +573,11 @@ export default class MacosWidgetsExtension extends Extension {
     _resetLayout() {
         this._saved = {};
         saveJSON(LAYOUT_FILE, this._saved);
+        saveJSON(REMOVED_FILE, []);
+        for (const spec of LAYOUT) {
+            if (!this._widgets.some(w => w.id === spec.id))
+                this._add(spec);
+        }
         const mon = this._monitor();
         for (const w of this._widgets)
             w.setSize(w.defaultSize);
@@ -507,7 +646,9 @@ export default class MacosWidgetsExtension extends Extension {
 
     disable() {
         this._cancelPress();
-        for (const id of ['_glassId', '_restackId']) {
+        this._fileMonitor?.cancel();
+        this._fileMonitor = null;
+        for (const id of ['_glassId', '_restackId', '_syncId']) {
             if (this[id])
                 GLib.source_remove(this[id]);
             this[id] = 0;
@@ -529,6 +670,10 @@ export default class MacosWidgetsExtension extends Extension {
             }
         }
         this._widgets = [];
+        for (const w of this._parked.values())
+            w.destroy();
+        this._parked.clear();
+        this._addMenu = null;
         this._menuManager = null;
         this._menuWidget = null;
         this._sizeItems = null;

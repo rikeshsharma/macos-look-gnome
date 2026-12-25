@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Edit Widgets
+Comment=Add and remove desktop widgets
+Keywords=widgets;desktop;
+Icon=preferences-desktop
+Exec=gnome-extensions prefs macos-widgets@rikeshsharma
+Terminal=false
+Categories=Settings;
