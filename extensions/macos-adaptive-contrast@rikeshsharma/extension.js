@@ -4,7 +4,7 @@
 // macOS picks black or white text for the menu bar, menus and other glass surfaces
 // from what is really behind them. This does the same: it measures the final
 // background of each surface and adds .macos-on-light (see stylesheet.css) when black
-// text reads better than white, using the WCAG crossover (relative luminance 0.18).
+// text reads better than white, by WCAG contrast.
 //
 //  top bar : sampled where it is, every few seconds and on overview, wallpaper and
 //            monitor changes (it has no material, so what's under it is the wallpaper
@@ -14,17 +14,19 @@
 //            global switch, dark-text-in-labels, so the wallpaper under the label
 //            strips of its icon grid is measured (only while no window covers them)
 //            and the switch is flipped, with hysteresis, when that area is light.
-//  popups  : menus, Control Center, calendar, OSD and notification banners are
-//            measured in the first frame of their fade-in, while they are still
-//            invisible, so the class is right before anything shows. The backdrop's
-//            luminance times the surface's glass factor predicts the background the
-//            text will actually sit on. A check once it is shown measures the real
-//            background, corrects the class only past a hysteresis band, and
-//            relearns the factor so the next open predicts right.
+//  popups  : menus, Control Center, calendar, OSD and notification banners get their
+//            colour once, before their content shows, and keep it until they close.
+//            Only what is behind them counts: the backdrop's luminance times the glass
+//            factor. The surface itself is never measured, because its own text would
+//            tip the result (white text makes it look lighter, so black wins; black
+//            text makes it look darker, so white wins). Popups that are still closing
+//            are looked through as well, using what they had behind them.
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GdkPixbuf from 'gi://GdkPixbuf';
 import Meta from 'gi://Meta';
+import Mtk from 'gi://Mtk';
 import Shell from 'gi://Shell';
 
 import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -33,27 +35,31 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as OsdWindow from 'resource:///org/gnome/shell/ui/osdWindow.js';
 
 Gio._promisify(Shell.Screenshot.prototype, 'screenshot_area');
+Gio._promisify(Shell.Screenshot, 'composite_to_stream');
 
 const LIGHT = 'macos-on-light';
-const CROSSOVER = 0.18;          // black text wins above this luminance (WCAG)
 const BAR_TO_LIGHT = 0.21;       // hysteresis for the continuously sampled bar
 const BAR_TO_DARK = 0.15;
 const BAR_INTERVAL_S = 3;
-const CHECK_DELAY_MS = 450;
 const DESKTOP_EVERY = 4;         // desktop labels: every 4th bar tick (12 s)
 const DING = 'org.gnome.shell.extensions.ding';
 // DING's grid cell and icon sizes per icon-size (ding@rastersoft.com/app/enums.js)
-const DING_CELL = {tiny: [70, 80, 36], small: [90, 90, 48], standard: [120, 106, 64], large: [130, 138, 96]};    // after the fade-in (popups 150 ms, banners 200 ms)
+const DING_CELL = {tiny: [70, 80, 36], small: [90, 90, 48], standard: [120, 106, 64], large: [130, 138, 96]};
 
-// Glass factor of a surface: final background luminance / backdrop luminance
-// (both linear). Blur my Shell's liquid glass (brightness 0.72 plus refraction
-// shadows), the CSS smoke and the tiles darken far more than brightness x smoke
-// suggests: under the Control Center a sky of luminance 0.40 ends up at ~0.09.
-// The old model (sRGB x 0.72 x 0.92) predicted ~0.18 there, right on the
-// crossover, so Quick Settings opened with black text and flipped to white 450 ms
-// later. This is the measured default; each check refines it per surface.
-const DEFAULT_GLASS = 0.22;
-const MIN_BACKDROP = 0.02;       // too dark to learn a factor from
+// How much of the backdrop's luminance (linear) is left under the glass. All popups use
+// the same Blur my Shell pipeline and nearly the same smoke. Measured without text: 0.38
+// over white, 0.44-0.48 over a bright sky. Fixed on purpose: learning it while running
+// went wrong when another panel was still fading out behind the measured one.
+const GLASS = 0.42;
+const PREFER_WHITE = 1.4;        // black must read this much better; near-ties are white
+const HOLD_MS = 300;             // show the content by then, decided or not
+const REVEAL_MS = 80;
+const SHADOW = 45;               // how far a popup's shadow reaches past its edge
+// Popups carry text all over, and what is behind them is rarely even (half sky, half
+// window). The median can say "light" while the text sits on a dark part, so black is
+// only used where it reads better in its worst place than white does in its worst place.
+// Our black is 85 % opaque, so it never gets darker than this against the glass:
+const DARK_TEXT = 0.0066;
 
 function linear(c) {
     c /= 255;
@@ -65,6 +71,15 @@ async function measure(x, y, w, h) {
     return median(await samples(x, y, w, h));
 }
 
+// How much better black text reads than white on these samples: > 1 = use black.
+// The outer 15 % on each side is left out (the text itself, icons, edges).
+function blackOverWhite(values, factor = 1) {
+    values.sort((x, y) => x - y);
+    const lo = values[Math.floor(values.length * 0.15)] * factor;
+    const hi = values[Math.floor(values.length * 0.85)] * factor;
+    return ((lo + 0.05) / (DARK_TEXT + 0.05)) / (1.05 / (hi + 0.05));
+}
+
 function median(values) {
     if (!values?.length)
         return null;
@@ -73,16 +88,30 @@ function median(values) {
 }
 
 async function samples(x, y, w, h) {
+    return (await sampleGrid(x, y, w, h, false))?.values ?? [];
+}
+
+// The same as a grid: values[row * cols + col] is the stage point (x + col * step, …).
+// quick: draw a small copy (about 5 ms instead of 80 for a big panel).
+async function sampleGrid(x, y, w, h, quick = true) {
     const stage = global.stage;
     x = Math.max(0, Math.floor(x));
     y = Math.max(0, Math.floor(y));
     w = Math.min(Math.ceil(w), stage.width - x);
     h = Math.min(Math.ceil(h), stage.height - y);
     if (w < 4 || h < 4)
-        return [];
+        return null;
 
     const stream = Gio.MemoryOutputStream.new_resizable();
-    await new Shell.Screenshot().screenshot_area(x, y, w, h, stream);
+    const scale = quick ? Math.min(1, Math.sqrt(4000 / (w * h))) : 1;
+    if (scale < 1) {
+        const texture = stage.paint_to_content(new Mtk.Rectangle({x, y, width: w, height: h}),
+            scale, stage.get_color_state(), Clutter.PaintFlag.NO_CURSORS).get_texture();
+        await Shell.Screenshot.composite_to_stream(texture, 0, 0,
+            texture.get_width(), texture.get_height(), 1, null, 0, 0, 1, stream);
+    } else {
+        await new Shell.Screenshot().screenshot_area(x, y, w, h, stream);
+    }
     stream.close(null);
     const pixbuf = GdkPixbuf.Pixbuf.new_from_stream(
         Gio.MemoryInputStream.new_from_bytes(stream.steal_as_bytes()), null);
@@ -101,7 +130,7 @@ async function samples(x, y, w, h) {
                         0.0722 * linear(px[o + 2]));
         }
     }
-    return values;
+    return {x, y, w, h, step: step * w / pw, cols: Math.ceil(pw / step), values};
 }
 
 function setLight(actor, light) {
@@ -122,10 +151,12 @@ function beforeNextFrame(fn) {
 export default class MacAdaptiveContrast extends Extension {
     enable() {
         this._alive = true;
+        this._gone = new WeakMap();   // popup -> destroyed? (they can go while we measure)
         this._injections = new InjectionManager();
         this._signals = [];
         this._busyBar = false;
-        this._glass = new Map();     // surface key -> learned glass factor
+        this._behind = new Map();    // popup on screen -> {rect, grid}: what is behind it
+        this._held = new Map();      // popup hidden until its colour is known -> timeout
 
         // ---- top bar ----
         const resample = () => this._sampleBar();
@@ -160,7 +191,8 @@ export default class MacAdaptiveContrast extends Extension {
         const self = this;
         this._injections.overrideMethod(PopupMenu.PopupMenu.prototype, 'open', original =>
             function (...args) {
-                const wasOpen = this.isOpen;
+                // reopened while closing: it is still visible, so it keeps its colour
+                const wasOpen = this.isOpen || (this.box?.mapped ?? false);
                 original.apply(this, args);
                 if (!wasOpen && this.isOpen && this.box)
                     self._samplePopup(this.box, this.box);
@@ -172,7 +204,7 @@ export default class MacAdaptiveContrast extends Extension {
                 const wasVisible = this.visible;
                 original.apply(this, args);
                 if (!wasVisible && this.visible && this._hbox)
-                    self._samplePopup(this._hbox, this._hbox, 'osd');
+                    self._samplePopup(this._hbox, this._hbox);
             });
 
         // ---- notification banners ----
@@ -287,14 +319,8 @@ export default class MacAdaptiveContrast extends Extension {
         }
     }
 
-    // `target` gets the class. First a prediction, made in the first frames of the
-    // fade-in while the surface is still (nearly) invisible: the backdrop luminance
-    // times the surface's glass factor. Then, once it is fully shown, a check of the
-    // real final background (text is a small minority, so the median is the
-    // background), which corrects the class only past the hysteresis band and
-    // teaches the factor for next time.
-    _samplePopup(target, area, kind = 'popup') {
-        this._predict(target, kind, () => {
+    _samplePopup(target, area) {
+        this._decide(target, () => {
             const [x, y] = area.get_transformed_position();
             const [w, h] = area.get_transformed_size();
             return [x, y, w, h];
@@ -304,75 +330,115 @@ export default class MacAdaptiveContrast extends Extension {
     // Banners slide down from above the screen; measure where they will come to rest
     // (the banner bin's final y is 0 inside the message tray).
     _sampleBanner(tray, bin, banner) {
-        this._predict(banner, 'banner', () => {
+        this._decide(banner, () => {
             const [tx, ty] = tray.get_transformed_position();
             return [tx + bin.x, ty, bin.width, banner.height];
-        }, () => {
-            const [x, y] = banner.get_transformed_position();
-            const [w, h] = banner.get_transformed_size();
-            return [x, y, w, h];
         });
     }
 
-    // One factor per kind of surface: the Control Center, the calendar and app menus
-    // carry different CSS, so they are told apart by their style classes.
-    _glassKey(target, kind) {
-        const classes = (target.style_class ?? '').split(/\s+/)
-            .filter(c => c && c !== LIGHT).sort().join('.');
-        return `${kind}:${classes}`;
+    // Choose the colour of `target` while it is hidden, then show it. Once per opening.
+    _decide(target, rectFn) {
+        if (!this._gone.has(target)) {
+            this._gone.set(target, false);
+            target.connect('destroy', () => {
+                this._gone.set(target, true);
+                this._behind.delete(target);
+                this._reveal(target);
+            });
+        }
+        this._hold(target);
+        this._measureBehind(target, rectFn);
     }
 
-    _predict(target, kind, rectFn, finalRectFn = rectFn, tries = 0) {
+    _measureBehind(target, rectFn, tries = 0) {
         beforeNextFrame(async () => {
-            const key = this._glassKey(target, kind);
-            let backdrop = null;
             try {
-                if (!this._alive || !target.get_stage())
+                if (!this._alive || this._gone.get(target) || !target.get_stage())
                     return;
-                const r = rectFn();
-                if (r.some(v => !Number.isFinite(v)) || r[2] < 4 || r[3] < 4) {
+                const [x, y, w, h] = rectFn();
+                if (![x, y, w, h].every(Number.isFinite) || w < 4 || h < 4) {
                     if (tries < 6)   // not allocated yet: try on the next frame
-                        this._predict(target, kind, rectFn, finalRectFn, tries + 1);
+                        this._measureBehind(target, rectFn, tries + 1);
+                    else
+                        this._reveal(target);
                     return;
                 }
-                backdrop = await measure(...r);
-                if (this._alive && backdrop !== null)
-                    setLight(target, backdrop * (this._glass.get(key) ?? DEFAULT_GLASS) > CROSSOVER);
+                for (const other of [...this._behind.keys()]) {
+                    if (!other.mapped)
+                        this._behind.delete(other);
+                }
+                this._behind.delete(target);
+                const others = [...this._behind.values()];
+                const entry = {rect: [x, y, w, h], grid: null};
+                this._behind.set(target, entry);
+
+                const grid = await sampleGrid(x, y, w, h)
+                    .catch(() => sampleGrid(x, y, w, h, false));
+                if (!this._alive || this._gone.get(target))
+                    return;
+                if (grid) {
+                    this._lookThrough(grid, others);
+                    entry.grid = grid;
+                    const values = grid.values.filter(v => v !== null);
+                    // Too late (HOLD_MS is over): it shows already, so leave it alone.
+                    if (values.length && this._held.has(target))
+                        setLight(target, blackOverWhite(values, GLASS) > PREFER_WHITE);
+                }
+                this._reveal(target);
             } catch (e) {
-                console.debug(`macos-adaptive-contrast: prediction failed: ${e}`);
+                console.debug(`macos-adaptive-contrast: measuring failed: ${e}`);
+                if (this._alive && !this._gone.get(target))
+                    this._reveal(target);
             }
-            GLib.timeout_add(GLib.PRIORITY_DEFAULT, CHECK_DELAY_MS, () => {
-                this._check(target, finalRectFn, key, backdrop);
-                return GLib.SOURCE_REMOVE;
-            });
         });
     }
 
-    async _check(target, rectFn, key, backdrop) {
-        try {
-            if (!this._alive || !target.get_stage() || !target.mapped)
-                return;
-            const r = rectFn();
-            if (r.some(v => !Number.isFinite(v)))
-                return;
-            const lum = await measure(...r);
-            if (!this._alive || lum === null)
-                return;
-            if (backdrop !== null && backdrop > MIN_BACKDROP) {
-                const learned = Math.min(1, Math.max(0.05, lum / backdrop));
-                const old = this._glass.get(key) ?? DEFAULT_GLASS;
-                this._glass.set(key, (old + learned) / 2);
+    // Replace what other popups cover by what they have behind them (null: unknown).
+    _lookThrough(grid, others) {
+        others.reverse();   // newest first: its backdrop was already looked through
+        const {x, y, step, cols, values} = grid;
+        for (let i = 0; i < values.length; i++) {
+            const px = x + (i % cols) * step, py = y + Math.floor(i / cols) * step;
+            const over = others.filter(({rect: [ox, oy, ow, oh]}) =>
+                px > ox - SHADOW && px < ox + ow + SHADOW && py > oy - SHADOW && py < oy + oh + SHADOW);
+            if (!over.length)
+                continue;
+            values[i] = null;
+            for (const {grid: g} of over) {
+                if (!g || px < g.x || py < g.y || px >= g.x + g.w || py >= g.y + g.h)
+                    continue;
+                const known = g.values[Math.floor((py - g.y) / g.step) * g.cols +
+                    Math.floor((px - g.x) / g.step)];
+                if (known !== null && known !== undefined) {
+                    values[i] = known;
+                    break;
+                }
             }
-            // Same hysteresis as the bar: a background near the crossover keeps the
-            // predicted class instead of flipping it in front of the user.
-            const light = target.has_style_class_name(LIGHT);
-            if (!light && lum > BAR_TO_LIGHT)
-                setLight(target, true);
-            else if (light && lum < BAR_TO_DARK)
-                setLight(target, false);
-        } catch (e) {
-            console.debug(`macos-adaptive-contrast: check failed: ${e}`);
         }
+    }
+
+    _hold(target) {
+        const old = this._held.get(target);
+        if (old)
+            GLib.source_remove(old);
+        target.remove_transition('opacity');
+        target.opacity = 0;
+        this._held.set(target, GLib.timeout_add(GLib.PRIORITY_DEFAULT, HOLD_MS, () => {
+            this._held.set(target, 0);
+            this._reveal(target);
+            return GLib.SOURCE_REMOVE;
+        }));
+    }
+
+    _reveal(target) {
+        const id = this._held.get(target);
+        if (id === undefined)
+            return;
+        this._held.delete(target);
+        if (id)
+            GLib.source_remove(id);
+        if (!this._gone.get(target))
+            target.ease({opacity: 255, duration: REVEAL_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
     }
 
     disable() {
@@ -387,7 +453,9 @@ export default class MacAdaptiveContrast extends Extension {
         this._barTimer = 0;
         this._bg = null;
         this._ding = null;   // dark-text-in-labels keeps its last value
-        this._glass = null;
+        for (const target of [...this._held.keys()])
+            this._reveal(target);
+        this._behind.clear();
         Main.panel?.remove_style_class_name(LIGHT);
     }
 }

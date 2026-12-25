@@ -38,6 +38,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {SMALL, GAP, RADIUS, SIZE_NAMES, stateDir, loadJSON, saveJSON} from './util.js';
 import {WallpaperGlass} from './glass.js';
+import * as Motion from './motion.js';
 import {CalendarWidget} from './calendar.js';
 import {WeatherWidget} from './weather.js';
 import {ScreenTimeWidget} from './screentime.js';
@@ -49,8 +50,7 @@ const MARGIN_TOP = 12;
 const STEP = (SMALL + GAP) / 2;   // snap grid: half a widget cell
 const DRAG_THRESHOLD = 6;         // px of movement before a press becomes a drag
 const GLASS_FRAME_MS = 33;        // redraw the glass of a moving widget ~30×/s
-const SETTLE_MS = 200;
-const LIFT = 1.03;                // scale while dragged
+const LIFT = 1.04;                // scale while dragged
 const LAYOUT_FILE = 'layout.json';
 const REMOVED_FILE = 'removed.json';
 
@@ -98,6 +98,8 @@ export default class MacosWidgetsExtension extends Extension {
 
         this._widgets = [];          // on the desktop
         this._parked = new Map();    // removed but still running: id → widget
+        this._leaving = new Set();   // fading out before they are destroyed
+        this._barGone = false;
         this._saved = loadJSON(LAYOUT_FILE, {});
         const removed = this._removed();
         for (const spec of LAYOUT) {
@@ -121,6 +123,8 @@ export default class MacosWidgetsExtension extends Extension {
         this._signals = [
             [Main.layoutManager, Main.layoutManager.connect('monitors-changed', () => this._relayout())],
             [Main.layoutManager.panelBox, Main.layoutManager.panelBox.connect('notify::height', () => this._relayout())],
+            // at logout the top bar goes first; don't lay out against it after that
+            [Main.layoutManager.panelBox, Main.layoutManager.panelBox.connect('destroy', () => (this._barGone = true))],
             [global.display, global.display.connect('workareas-changed', () => this._relayout())],
             [global.display, global.display.connect('restacked', () => this._restack())],
             [global.window_group, global.window_group.connect('child-added', (_g, actor) => this._onWindowAdded(actor))],
@@ -193,15 +197,22 @@ export default class MacosWidgetsExtension extends Extension {
         if (this._press?.widget === w)
             this._cancelPress();
         this._stopGlassLoop(w);
-        w.actor.remove_all_transitions();
         this._widgets = this._widgets.filter(v => v !== w);
         if (this._menuWidget === w)
             this._menuWidget = null;
+        w.actor.reactive = false;
+        w.actor.set_pivot_point(0.5, 0.5);
         if (spec.keepsRunning) {
-            this._layer.remove_child(w.actor);
             this._parked.set(spec.id, w);
+            Motion.popOut(w.actor, 0.85, {onDone: () => this._layer.remove_child(w.actor)});
         } else {
-            w.destroy();
+            this._leaving.add(w);
+            Motion.popOut(w.actor, 0.85, {
+                onDone: () => {
+                    this._leaving.delete(w);
+                    w.destroy();
+                },
+            });
         }
     }
 
@@ -237,10 +248,14 @@ export default class MacosWidgetsExtension extends Extension {
         }
 
         w.pos = pos;
-        this._layer.add_child(w.actor);
+        if (!w.actor.get_parent())   // else it is still fading out: turn it round
+            this._layer.add_child(w.actor);
         this._widgets.push(w);
         const mon = this._monitor();
+        w.actor.reactive = true;
         w.actor.set_position(mon.x + pos.x, mon.y + pos.y);
+        w.actor.set_pivot_point(0.5, 0.5);
+        Motion.popIn(w.actor, 0.85);
         this._saveLayout();
         this._queueGlass();
     }
@@ -308,7 +323,7 @@ export default class MacosWidgetsExtension extends Extension {
     // Saved position if it's still valid, else the default, else the nearest free spot.
     _relayout() {
         const mon = this._monitor();
-        if (!mon)
+        if (!mon || this._barGone)
             return;
         const placed = [];
         for (const w of this._widgets) {
@@ -328,8 +343,8 @@ export default class MacosWidgetsExtension extends Extension {
             w.pos = pos;
             placed.push(w);
             if (w !== this._drag?.widget) {
-                w.actor.remove_transition('x');
-                w.actor.remove_transition('y');
+                Motion.stop(w.actor);
+                w.actor.set({scale_x: 1, scale_y: 1, opacity: 255});
                 w.actor.set_position(mon.x + pos.x, mon.y + pos.y);
             }
         }
@@ -441,7 +456,8 @@ export default class MacosWidgetsExtension extends Extension {
         this._layer.set_child_above_sibling(a, null);   // on top of the other widgets
         a.add_style_class_name('macos-widget-dragging');
         a.set_pivot_point(0.5, 0.5);
-        a.ease({scale_x: LIFT, scale_y: LIFT, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        Motion.stop(a);   // it may still be settling from the last drop
+        Motion.spring(a, {scale: Motion.reducedMotion() ? 1 : LIFT}, Motion.LIFT);
         a.set_cursor_type(Clutter.CursorType.MOVE);
         this._startGlassLoop(w);
     }
@@ -463,13 +479,16 @@ export default class MacosWidgetsExtension extends Extension {
 
         a.set_cursor_type(Clutter.CursorType.DEFAULT);
         a.remove_style_class_name('macos-widget-dragging');
-        a.ease({scale_x: 1, scale_y: 1, duration: SETTLE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
-        a.ease({
-            x: mon.x + target.x,
-            y: mon.y + target.y,
-            duration: SETTLE_MS,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-            onStopped: () => this._stopGlassLoop(w),
+        this._glide(w);
+    }
+
+    // Spring to its place, at normal size.
+    _glide(w) {
+        const mon = this._monitor();
+        Motion.spring(w.actor, {x: mon.x + w.pos.x, y: mon.y + w.pos.y, scale: 1, opacity: 255}, {
+            ...Motion.SETTLE,
+            damping: Motion.reducedMotion() ? 1 : Motion.SETTLE.damping,
+            onDone: () => this._stopGlassLoop(w),
         });
     }
 
@@ -478,6 +497,7 @@ export default class MacosWidgetsExtension extends Extension {
             const w = this._drag.widget;
             this._drag = null;
             w.actor.remove_style_class_name('macos-widget-dragging');
+            Motion.stop(w.actor);
             w.actor.set_scale(1, 1);
             w.actor.set_cursor_type(Clutter.CursorType.DEFAULT);
             this._stopGlassLoop(w);
@@ -561,13 +581,7 @@ export default class MacosWidgetsExtension extends Extension {
         if (!moved)
             return;
         this._startGlassLoop(w);
-        w.actor.ease({
-            x: mon.x + target.x,
-            y: mon.y + target.y,
-            duration: SETTLE_MS,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-            onStopped: () => this._stopGlassLoop(w),
-        });
+        this._glide(w);
     }
 
     _resetLayout() {
@@ -584,13 +598,7 @@ export default class MacosWidgetsExtension extends Extension {
         for (const w of this._widgets) {
             w.pos = this._defaultPos(w);
             this._startGlassLoop(w);
-            w.actor.ease({
-                x: mon.x + w.pos.x,
-                y: mon.y + w.pos.y,
-                duration: 300,
-                mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-                onStopped: () => this._stopGlassLoop(w),
-            });
+            this._glide(w);
         }
     }
 
@@ -658,11 +666,11 @@ export default class MacosWidgetsExtension extends Extension {
         this._signals = [];
         for (const win of [...this._watched.keys()])
             this._unwatch(win);
-        for (const w of this._widgets) {
+        for (const w of [...this._widgets, ...this._leaving]) {
             if (w._glassLoop)
                 GLib.source_remove(w._glassLoop);
             w._glassLoop = null;
-            w.actor.remove_all_transitions();
+            Motion.stop(w.actor);
             try {
                 w.destroy();
             } catch (e) {
@@ -673,6 +681,7 @@ export default class MacosWidgetsExtension extends Extension {
         for (const w of this._parked.values())
             w.destroy();
         this._parked.clear();
+        this._leaving.clear();
         this._addMenu = null;
         this._menuManager = null;
         this._menuWidget = null;

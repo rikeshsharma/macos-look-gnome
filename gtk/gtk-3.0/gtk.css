@@ -9,6 +9,9 @@ button.titlebutton:backdrop {
   box-shadow: inset 0 0 0 1px rgba(0,0,0,0.18);
   color: transparent; -gtk-icon-shadow: none; text-shadow: none;
 }
+/* same spacing and distance to the corner as in GTK4 apps */
+headerbar box.left > button.titlebutton { margin: 0 1px; }
+headerbar box.left { margin-left: 6px; }
 button.titlebutton image { -gtk-icon-transform: scale(0.6); }
 button.titlebutton.close    { background-color: #ff5f57; }
 button.titlebutton.minimize { background-color: #febc2e; }

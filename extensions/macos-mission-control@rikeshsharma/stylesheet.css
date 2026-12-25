@@ -38,15 +38,21 @@
   padding: 2px;
 }
 
-/* Launchpad icons: bigger labels, no tile behind them unless focused by keyboard */
-#uiGroup #overviewGroup .app-grid .overview-tile:hover,
-#uiGroup #overviewGroup .app-grid .overview-tile:active {
+/* Launchpad icons: no tile behind them unless focused by keyboard */
+#uiGroup #overviewGroup .icon-grid .overview-tile:hover,
+#uiGroup #overviewGroup .icon-grid .overview-tile:active {
   background-color: transparent !important;
 }
-#uiGroup #overviewGroup .app-grid .overview-tile:active .overview-icon {
-  opacity: 0.7;
+/* folders keep their tile, a little brighter */
+#uiGroup #overviewGroup .icon-grid .overview-tile.app-folder:hover,
+#uiGroup #overviewGroup .icon-grid .overview-tile.app-folder:active {
+  background-color: rgba(255, 255, 255, 0.16) !important;
 }
-#uiGroup #overviewGroup .app-grid .overview-tile .overview-icon-label {
-  font-size: 13px;
-  font-weight: 500;
+/* Room for names like "Software Updater": GNOME makes the icon box as wide as it is high,
+   which cuts names at 85px. Taller padding makes it wider. */
+#uiGroup #overviewGroup .icon-grid .overview-tile {
+  padding: 3px;
+}
+#uiGroup #overviewGroup .icon-grid .overview-tile .overview-icon {
+  padding: 14px 0;
 }

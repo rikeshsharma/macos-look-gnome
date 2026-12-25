@@ -23,6 +23,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/animationUtils.js';
 
 import {ClipboardHistory} from './history.js';
+import {popIn, popOut} from './motion.js';
 
 const KEYBINDINGS = 'org.gnome.shell.keybindings';
 const TRAY_KEY = 'toggle-message-tray';
@@ -173,10 +174,9 @@ class ClipboardPanel {
         this.actor.show();
         this._fill();
         this._entry.grab_key_focus();
-        this._panel.opacity = 0;
-        this._panel.scale_x = this._panel.scale_y = 0.97;
         this._panel.set_pivot_point(0.5, 0.2);
-        this._panel.ease({opacity: 255, scale_x: 1, scale_y: 1, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        this.actor.reactive = true;
+        popIn(this._panel);
     }
 
     close() {
@@ -187,11 +187,13 @@ class ClipboardPanel {
             Main.popModal(this._grab);
             this._grab = null;
         }
-        this._panel.remove_all_transitions();
-        this.actor.hide();
-        this._list.destroy_all_children();
-        this._preview.destroy_all_children();
-        this._rows = [];
+        this.actor.reactive = false;   // clicks go to the desktop while it fades
+        popOut(this._panel, 0.96, {onDone: () => {
+            this.actor.hide();
+            this._list.destroy_all_children();
+            this._preview.destroy_all_children();
+            this._rows = [];
+        }});
     }
 
     toggle() {

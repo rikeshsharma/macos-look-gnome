@@ -2,6 +2,8 @@
    The button itself stays transparent (the headerbar stretches it vertically);
    the coloured dot is drawn on the fixed-size image inside it. */
 windowcontrols { border-spacing: 8px; }
+/* the same room to the window's corner on both sides, as on a Mac */
+windowcontrols.start:not(.empty) { margin-left: 7px; margin-right: 5px; }
 windowcontrols > button,
 windowcontrols > button:hover,
 windowcontrols > button:active,

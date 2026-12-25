@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Batteries: the laptop first, then Bluetooth mice, keyboards, headphones, phones…
-//   small  : 2×2 rings
-//   medium : 4 rings in a row, percentage under each
+//   small  : up to 2×2 rings; one device alone gets a big ring
+//   medium : up to 4 rings in a row, percentage under each; one device alone gets a big
+//            ring with its name and state next to it
 //   large  : a list: ring, device name, percentage, and a bar
-// Empty ring slots stay as plain rings, like macOS. Read from UPower over D-Bus
-// (UPowerGlib's device list isn't safe to call from JS).
+// Read from UPower over D-Bus (UPowerGlib's device list isn't safe to call from JS).
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import St from 'gi://St';
@@ -91,6 +91,11 @@ export class BatteriesWidget extends Widget {
             return;
         }
         const small = this.size === 'small';
+        this._solo = this._devicesList().length === 1;
+        if (this._solo) {
+            this._buildSolo(small);
+            return;
+        }
         c.add_style_class_name('macos-rings');
         const rows = small ? [this.box('macos-ring-row', {y_expand: true}, false), this.box('macos-ring-row', {y_expand: true}, false)]
             : [this.box('macos-ring-row', {y_expand: true}, false)];
@@ -104,8 +109,35 @@ export class BatteriesWidget extends Widget {
             col.add_child(ring.actor);
             col.add_child(text);
             rows[small ? Math.floor(i / 2) : 0].add_child(col);
-            this._slots.push({ring, icon, text});
+            this._slots.push({ring, icon, text, col});
         }
+    }
+
+    _buildSolo(small) {
+        const c = this.content;
+        const ring = small ? new Ring(84, 8) : new Ring(96, 9);
+        const icon = new St.Icon({style_class: 'macos-bat-solo-icon'});
+        ring.center.child = icon;
+        const pct = label('', 'macos-bat-solo-pct');
+        const row = this.box(`macos-bat-solo${small ? '-small' : ''}`, {
+            x_expand: true, y_expand: true, y_align: Clutter.ActorAlign.CENTER,
+        }, small);
+        row.add_child(ring.actor);
+        this._slots.push({ring, icon, text: pct, col: row});
+        if (small) {
+            pct.x_align = Clutter.ActorAlign.CENTER;
+            row.add_child(pct);
+        } else {
+            const mid = this.box('macos-bat-solo-text', {x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+            this._soloName = label('', 'macos-bat-name');
+            this._soloName.clutter_text.ellipsize = 3;
+            this._soloState = label('', 'macos-bat-solo-state');
+            mid.add_child(pct);
+            mid.add_child(this._soloName);
+            mid.add_child(this._soloState);
+            row.add_child(mid);
+        }
+        c.add_child(row);
     }
 
     refresh() {
@@ -174,18 +206,25 @@ export class BatteriesWidget extends Widget {
             this._renderList(list.slice(0, LIST_MAX));
             return;
         }
+        if ((list.length === 1) !== this._solo) {
+            this.rebuild();   // a device came or went: other layout
+            return;
+        }
+        if (this._solo && this.size === 'medium') {
+            const [{name, state}] = list;
+            this._soloName.text = name;
+            this._soloState.text = state === CHARGING ? 'Charging' : state === FULL ? 'Fully Charged' : 'On Battery';
+        }
         this._slots.forEach((slot, i) => {
             const dev = list[i];
             if (!dev) {
-                slot.ring.set(null);
-                slot.icon.hide();
-                slot.text.text = '';
+                slot.col.hide();
                 return;
             }
             const charging = dev.state === CHARGING || dev.state === FULL;
             slot.ring.set(dev.pct / 100, dev.pct <= 20 && !charging ? RED : GREEN, dev.state === CHARGING);
             slot.icon.icon_name = dev.icon;
-            slot.icon.show();
+            slot.col.show();
             slot.text.text = `${Math.round(dev.pct)}%`;
         });
     }

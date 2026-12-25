@@ -16,7 +16,10 @@
   border-radius: 24px !important;
   background-color: rgba(0, 0, 0, 0.08) !important;  /* liquid glass (pipeline_macos_popup_liquid): light smoke for legibility */
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38) !important;
+  box-shadow: none !important;
+  -macos-shadow-y: 10;
+  -macos-shadow-blur: 28;
+  -macos-shadow-alpha: 0.38;
 }
 #uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-grid {
   spacing-rows: 10px;
@@ -90,7 +93,7 @@
 #uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked:focus {
   min-width: 0;
   padding: 0 12px 0 6px !important;
-  color: rgba(255, 255, 255, 0.50) !important;
+  color: rgba(255, 255, 255, 0.70) !important;
   background-color: transparent !important;
   box-shadow: none !important;
   border: none !important;
@@ -135,7 +138,7 @@
 #uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-toggle .quick-toggle-subtitle {
   font-size: 11px;
   font-weight: normal;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.75);
 }
 
 /* ---------- Top row: battery pill + 32px round buttons ---------- */
@@ -170,7 +173,6 @@
 #uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item .power-item:insensitive {
   min-height: 32px;
   min-width: 0;
-  max-width: none;
   border-radius: 999px !important;
   background-color: rgba(255, 255, 255, 0.09) !important;
   box-shadow: none !important;

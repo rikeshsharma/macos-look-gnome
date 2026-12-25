@@ -30,6 +30,7 @@ import {AppSearchProvider} from 'resource:///org/gnome/shell/ui/appDisplay.js';
 import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/animationUtils.js';
 
 import {evaluate, format} from './calc.js';
+import {popIn, popOut} from './motion.js';
 
 const WM_KEYBINDINGS = 'org.gnome.desktop.wm.keybindings';
 const INPUT_KEY = 'switch-input-source';
@@ -190,10 +191,9 @@ class SpotlightPanel {
         this._clearResults();
         this.actor.show();
         this._entry.grab_key_focus();
-        this._panel.opacity = 0;
-        this._panel.scale_x = this._panel.scale_y = 0.96;
         this._panel.set_pivot_point(0.5, 0.0);
-        this._panel.ease({opacity: 255, scale_x: 1, scale_y: 1, duration: 140, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        this.actor.reactive = true;
+        popIn(this._panel);
     }
 
     close() {
@@ -205,9 +205,11 @@ class SpotlightPanel {
             Main.popModal(this._grab);
             this._grab = null;
         }
-        this._panel.remove_all_transitions();
-        this.actor.hide();
-        this._clearResults();
+        this.actor.reactive = false;   // clicks go to the desktop while it fades
+        popOut(this._panel, 0.96, {onDone: () => {
+            this.actor.hide();
+            this._clearResults();
+        }});
     }
 
     toggle() {

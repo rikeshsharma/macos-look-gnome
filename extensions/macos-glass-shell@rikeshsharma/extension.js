@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Most styling lives in stylesheet.css, which GNOME Shell loads while this is enabled.
+// shadow.js draws the soft shadows of menus and panels, panels.js animates them, and
+// motion.js holds the springs.
 //
-// The one thing CSS can't do is the dock's floating shadow: Dash to Dock clips its
+// One thing CSS can't do is the dock's floating shadow: Dash to Dock clips its
 // slide container to a rectangle (docking.js set_clip), so a box-shadow on
 // .dash-background is cut into a visible box. Instead, each dock gets a separate
 // shadow layer placed right below its container in uiGroup, outside that clip.
@@ -17,33 +19,17 @@
 // and the scroll view's clip-to-view) are widened, then restored exactly.
 // Tuning lives in stylesheet.css on .dash-background (-macos-magnify-*).
 
-import Cairo from 'cairo';
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {reducedMotion} from './motion.js';
+import {PanelMotion} from './panels.js';
+import {PanelShadows, paintShadow, shadowMargin} from './shadow.js';
+
 const DOCK_NAME = 'dashtodockContainer';
-
-// Abramowitz & Stegun 7.1.26, max error 1.5e-7
-function erfc(x) {
-    const z = Math.abs(x);
-    const t = 1 / (1 + 0.3275911 * z);
-    const y = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 +
-        t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-z * z);
-    return x >= 0 ? y : 2 - y;
-}
-
-function roundedRect(cr, x, y, w, h, r) {
-    r = Math.max(0, Math.min(r, w / 2, h / 2));
-    cr.newSubPath();
-    cr.arc(x + w - r, y + r, r, -Math.PI / 2, 0);
-    cr.arc(x + w - r, y + h - r, r, 0, Math.PI / 2);
-    cr.arc(x + r, y + h - r, r, Math.PI / 2, Math.PI);
-    cr.arc(x + r, y + r, r, Math.PI, 3 * Math.PI / 2);
-    cr.closePath();
-}
 
 class DockShadow {
     constructor(container) {
@@ -56,7 +42,10 @@ class DockShadow {
             reactive: false,
             visible: false,
         });
+        this._area.set_pivot_point(0.5, 0.5);
         this._area.connect('repaint', () => this._repaint());
+        // at logout the shell can take it away before the dock
+        this._area.connect('destroy', () => (this._area = null));
         this._area.connect('style-changed', () => {
             this._shape = null;
         });
@@ -109,8 +98,7 @@ class DockShadow {
         }
 
         const style = this._style();
-        // sigma = blur / 2, and the falloff reaches 3 sigma past the edge
-        const margin = Math.ceil(1.5 * style.blur + Math.max(Math.abs(style.x), Math.abs(style.y))) + 1;
+        const margin = shadowMargin(style);
         // Unscaled shelf geometry: the magnifier widens the shelf with scale_x, and the
         // layer mirrors that scale instead of being redrawn every frame.
         const [px, py] = parent.get_transformed_position();
@@ -137,42 +125,23 @@ class DockShadow {
         if (this._area.x !== x || this._area.y !== y)
             this._area.set_position(x, y);
 
-        this._area.set_pivot_point(0.5, 0.5);
+        // Everything here must only be set when it changes: this runs once per frame and
+        // each setter queues another one, so a stray set (it was the pivot point) keeps the
+        // desktop redrawing at 60 fps for ever.
         if (this._area.scale_x !== bg.scale_x || this._area.scale_y !== bg.scale_y)
             this._area.set_scale(bg.scale_x, bg.scale_y);
 
         const op = Math.round(opacity);
         if (this._area.opacity !== op)
             this._area.opacity = op;
-        this._area.show();
+        if (!this._area.visible)
+            this._area.show();
     }
 
     _repaint() {
         const cr = this._area.get_context();
-        const g = this._geom;
-        if (g) {
-            const {bw, bh, radius, margin, style} = g;
-            const sigma = style.blur / 2;
-            const {red, green, blue, alpha} = style.color;
-            const sx = margin + style.x;
-            const sy = margin + style.y;
-
-            cr.setOperator(Cairo.Operator.SOURCE);
-            // Concentric rounded rects from the outside in; each one overwrites the
-            // previous with the Gaussian coverage at that distance from the edge.
-            const inner = -Math.min(3 * sigma, Math.min(bw, bh) / 2 - 1);
-            for (let d = Math.ceil(3 * sigma); d >= inner; d -= 1) {
-                const a = (alpha / 255) * 0.5 * erfc(d / (sigma * Math.SQRT2));
-                cr.setSourceRGBA(red / 255, green / 255, blue / 255, a);
-                roundedRect(cr, sx - d, sy - d, bw + 2 * d, bh + 2 * d, radius + d);
-                cr.fill();
-            }
-
-            // Cut the dock out so the glass stays clear.
-            cr.setOperator(Cairo.Operator.CLEAR);
-            roundedRect(cr, margin, margin, bw, bh, radius);
-            cr.fill();
-        }
+        if (this._geom)
+            paintShadow(cr, this._geom);
         cr.$dispose();
     }
 
@@ -181,7 +150,7 @@ class DockShadow {
             return;
         this._destroyed = true;
         this._container.disconnect(this._destroyId);
-        this._area.destroy();
+        this._area?.destroy();
         this.onDestroy?.();
     }
 }
@@ -235,7 +204,7 @@ class DockMagnifier {
     }
 
     _start() {
-        if (!this._timeline.is_playing()) {
+        if (!this._timeline.is_playing() && !reducedMotion()) {
             this._last = 0;
             this._timeline.start();
         }
@@ -505,6 +474,8 @@ class DockMagnifier {
 export default class MacGlassShell extends Extension {
     enable() {
         this._shadows = new Map();
+        this._panelShadows = new PanelShadows();
+        this._panelMotion = new PanelMotion();
         const ui = Main.layoutManager.uiGroup;
         this._addedId = ui.connect('child-added', (_, actor) => this._track(actor));
         ui.get_children().forEach(actor => this._track(actor));
@@ -512,6 +483,7 @@ export default class MacGlassShell extends Extension {
         this._updateId = global.stage.connect('before-update', () => {
             for (const shadow of this._shadows.values())
                 shadow.update();
+            this._panelShadows.update();
         });
     }
 
@@ -535,5 +507,9 @@ export default class MacGlassShell extends Extension {
         for (const shadow of [...this._shadows.values()])
             shadow.destroy(); // also destroys its magnifier
         this._shadows = null;
+        this._panelShadows.destroy();
+        this._panelShadows = null;
+        this._panelMotion.destroy();
+        this._panelMotion = null;
     }
 }

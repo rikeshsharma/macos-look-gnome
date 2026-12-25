@@ -42,6 +42,13 @@
 #uiGroup .macos-on-light .popup-menu-item {
   color: rgba(0, 0, 0, 0.83);
 }
+#uiGroup .macos-on-light .popup-menu-item:hover,
+#uiGroup .macos-on-light .popup-menu-item:focus,
+#uiGroup .macos-on-light .popup-menu-item:active,
+#uiGroup .macos-on-light .popup-menu-item:checked {
+  color: #ffffff !important;
+  background-color: -st-accent-color !important;
+}
 #uiGroup .macos-on-light .popup-menu-item:insensitive {
   color: rgba(0, 0, 0, 0.27);
 }
@@ -63,7 +70,7 @@
   background: rgba(0, 0, 0, 0.105) !important;
 }
 #uiGroup .datemenu-popover.macos-on-light .message-list-placeholder {
-  color: rgba(0, 0, 0, 0.36);
+  color: rgba(0, 0, 0, 0.65);
 }
 #uiGroup .datemenu-popover.macos-on-light .message-list-controls .message-list-clear-button {
   background-color: rgba(0, 0, 0, 0.084) !important;
@@ -84,13 +91,53 @@
 #uiGroup .datemenu-popover.macos-on-light .weather-button:hover {
   background: rgba(0, 0, 0, 0.105) !important;
 }
+#uiGroup .datemenu-popover.macos-on-light .calendar .calendar-day {
+  color: rgba(0, 0, 0, 0.85) !important;
+}
+#uiGroup .datemenu-popover.macos-on-light .calendar .calendar-day.calendar-weekend {
+  color: rgba(0, 0, 0, 0.72) !important;
+}
+#uiGroup .datemenu-popover.macos-on-light .calendar .calendar-day.calendar-other-month {
+  color: rgba(0, 0, 0, 0.5) !important;
+}
 #uiGroup .datemenu-popover.macos-on-light .calendar .calendar-day:hover,
 #uiGroup .datemenu-popover.macos-on-light .calendar .calendar-day:focus {
   background-color: rgba(0, 0, 0, 0.098) !important;
 }
+#uiGroup .datemenu-popover.macos-on-light .calendar .calendar-day.calendar-today,
+#uiGroup .datemenu-popover.macos-on-light .calendar .calendar-day.calendar-today:selected {
+  color: #ffffff !important;
+  background-color: -st-accent-color !important;
+}
 #uiGroup .datemenu-popover.macos-on-light .calendar .calendar-day:selected {
   background-color: rgba(0, 0, 0, 0.154) !important;
   color: rgba(0, 0, 0, 0.85) !important;
+}
+#uiGroup .datemenu-popover.macos-on-light .message .message-title,
+#uiGroup .datemenu-popover.macos-on-light .message .message-body,
+#uiGroup .datemenu-popover.macos-on-light .message .message-source-icon,
+#uiGroup .datemenu-popover.macos-on-light .message-list-controls .message-list-clear-button,
+#uiGroup .datemenu-popover.macos-on-light .datemenu-today-button .date-label,
+#uiGroup .datemenu-popover.macos-on-light .calendar .calendar-month-header .calendar-month-label,
+#uiGroup .datemenu-popover.macos-on-light .calendar .calendar-month-header .pager-button StIcon,
+#uiGroup .datemenu-popover.macos-on-light .events-button .event-summary,
+#uiGroup .datemenu-popover.macos-on-light .world-clocks-button .world-clocks-header.no-world-clocks,
+#uiGroup .datemenu-popover.macos-on-light .world-clocks-button .world-clocks-city,
+#uiGroup .datemenu-popover.macos-on-light .world-clocks-button .world-clocks-time,
+#uiGroup .datemenu-popover.macos-on-light .weather-button StLabel,
+#uiGroup .datemenu-popover.macos-on-light .weather-button StIcon {
+  color: rgba(0, 0, 0, 0.85) !important;
+}
+#uiGroup .datemenu-popover.macos-on-light .datemenu-today-button .day-label,
+#uiGroup .datemenu-popover.macos-on-light .calendar .calendar-day-heading,
+#uiGroup .datemenu-popover.macos-on-light .events-button .events-title,
+#uiGroup .datemenu-popover.macos-on-light .events-button .event-time,
+#uiGroup .datemenu-popover.macos-on-light .events-button .event-placeholder,
+#uiGroup .datemenu-popover.macos-on-light .world-clocks-button .world-clocks-header,
+#uiGroup .datemenu-popover.macos-on-light .world-clocks-button .world-clocks-timezone,
+#uiGroup .datemenu-popover.macos-on-light .message .message-header .event-time,
+#uiGroup .datemenu-popover.macos-on-light .message .message-header .message-source-title {
+  color: rgba(0, 0, 0, 0.72) !important;
 }
 #uiGroup .datemenu-popover.macos-on-light .calendar .calendar-month-header .pager-button:hover {
   background-color: rgba(0, 0, 0, 0.098) !important;
@@ -141,7 +188,7 @@
 #uiGroup .panel-menu .popup-menu-boxpointer .quick-settings.macos-on-light .quick-toggle-has-menu .quick-toggle-menu-button:focus,
 #uiGroup .panel-menu .popup-menu-boxpointer .quick-settings.macos-on-light .quick-toggle-has-menu .quick-toggle-menu-button:checked,
 #uiGroup .panel-menu .popup-menu-boxpointer .quick-settings.macos-on-light .quick-toggle-has-menu .quick-toggle-menu-button:checked:focus {
-  color: rgba(0, 0, 0, 0.45) !important;
+  color: rgba(0, 0, 0, 0.63) !important;
 }
 #uiGroup .panel-menu .popup-menu-boxpointer .quick-settings.macos-on-light .quick-toggle-has-menu .quick-toggle-menu-button:hover,
 #uiGroup .panel-menu .popup-menu-boxpointer .quick-settings.macos-on-light .quick-toggle-has-menu .quick-toggle-menu-button:checked:hover {
@@ -157,27 +204,31 @@
   color: rgba(0, 0, 0, 0.85);
   background-color: rgba(0, 0, 0, 0.112);
 }
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings.macos-on-light .quick-toggle:checked .quick-toggle-icon {
+  color: #ffffff;
+  background-color: -st-accent-color;
+}
 #uiGroup .panel-menu .popup-menu-boxpointer .quick-settings.macos-on-light .quick-toggle .quick-toggle-title {
   color: rgba(0, 0, 0, 0.85);
 }
 #uiGroup .panel-menu .popup-menu-boxpointer .quick-settings.macos-on-light .quick-toggle .quick-toggle-subtitle {
-  color: rgba(0, 0, 0, 0.5);
+  color: rgba(0, 0, 0, 0.68);
 }
-#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item.macos-on-light .icon-button,
-#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item.macos-on-light .icon-button:focus {
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings.macos-on-light .quick-settings-system-item .icon-button,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings.macos-on-light .quick-settings-system-item .icon-button:focus {
   color: rgba(0, 0, 0, 0.85) !important;
   background-color: rgba(0, 0, 0, 0.063) !important;
 }
-#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item.macos-on-light .icon-button:hover {
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings.macos-on-light .quick-settings-system-item .icon-button:hover {
   background-color: rgba(0, 0, 0, 0.126) !important;
 }
-#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item.macos-on-light .icon-button:active {
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings.macos-on-light .quick-settings-system-item .icon-button:active {
   background-color: rgba(0, 0, 0, 0.182) !important;
 }
-#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item.macos-on-light .power-item,
-#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item.macos-on-light .power-item:hover,
-#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item.macos-on-light .power-item:focus,
-#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings .quick-settings-system-item.macos-on-light .power-item:insensitive {
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings.macos-on-light .quick-settings-system-item .power-item,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings.macos-on-light .quick-settings-system-item .power-item:hover,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings.macos-on-light .quick-settings-system-item .power-item:focus,
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings.macos-on-light .quick-settings-system-item .power-item:insensitive {
   background-color: rgba(0, 0, 0, 0.063) !important;
 }
 #uiGroup .panel-menu .popup-menu-boxpointer .quick-settings.macos-on-light .quick-slider,
@@ -204,6 +255,13 @@
 }
 #uiGroup .panel-menu .popup-menu-boxpointer .quick-settings.macos-on-light .quick-toggle-menu .header .icon {
   background-color: rgba(0, 0, 0, 0.112);
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings.macos-on-light .quick-toggle-menu .header .icon.active {
+  background-color: -st-accent-color;
+  color: #ffffff;
+}
+#uiGroup .panel-menu .popup-menu-boxpointer .quick-settings.macos-on-light .quick-toggle-menu .popup-menu-item:hover {
+  background-color: st-transparentize(-st-accent-color, 0.15);
 }
 
 /* ---- hand-written ---- */

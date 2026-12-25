@@ -30,7 +30,9 @@ yellow `#FFD60A` · green `#32D74B`. Text: primary `#FFFFFF` 0.92, secondary 0.5
 **Type.** Inter as the SF Pro stand-in: 13px body, 600 for titles, tabular figures for clocks.
 JetBrains Mono for code.
 
-**Motion.** 120–200 ms ease-out; hover = +6% white, press = +14% white.
+**Motion.** Panels, menus and widgets move on springs (`motion.js`: in 0.30 s / damping 0.82, out 0.18 s
+/ damping 1), grow from what was clicked, and can be turned round midway. Buttons give to 95% when pressed.
+Reduced Motion leaves only cross-fades; animations off means none. Hover = +6% white, press = +14% white.
 
 ## 2. Layers and what changes
 

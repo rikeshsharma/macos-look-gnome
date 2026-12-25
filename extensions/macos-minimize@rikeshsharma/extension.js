@@ -20,6 +20,8 @@ import Shell from 'gi://Shell';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {reducedMotion} from './motion.js';
+
 const FUNNEL = 0.3; // share of the Genie spent bending the window before it moves
 const LAG = 0.35; // how much later the far edge of the window starts to move
 const SLOW_MOTION = 5;
@@ -163,8 +165,8 @@ export default class MacosMinimizeExtension extends Extension {
 
     _take(actor, minimizing) {
         const set = minimizing ? Main.wm._minimizing : Main.wm._unminimizing;
-        // GNOME decided not to animate this one: leave it alone
-        if (!set?.has(actor))
+        // GNOME decided not to animate this one, or the user wants less motion: leave it
+        if (!set?.has(actor) || reducedMotion())
             return;
         const win = actor.meta_window;
         // stop GNOME's animation without letting it finish the minimize

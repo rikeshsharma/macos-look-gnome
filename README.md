@@ -140,7 +140,7 @@ It installs a Plymouth theme, makes it the default and rebuilds the initramfs; i
 
 - **Move**: drag a widget anywhere on the desktop. It snaps to a grid and never lands on another widget.
 - **Resize**: right-click → **Small**, **Medium** or **Large**. **Reset Widgets** puts back every widget, with the default sizes and layout.
-- **Add or remove**: right-click → **Remove Widget** or **Add Widget**, or open **Edit Widgets** (also in Spotlight and Launchpad) for a switch per widget. A removed widget comes back where it was. Screen Time keeps recording while removed.
+- **Add or remove**: right-click → **Remove Widget** or **Add Widget**, or open **Edit Widgets…** in the menu bar's logo menu (also in Spotlight and Launchpad) for a switch per widget. A removed widget comes back where it was. Screen Time keeps recording while removed.
 - **Open**: click Batteries for Power settings, Resources for the Resources app (or System Monitor).
 - **Weather** needs Location Services: `Settings → Privacy & Security → Location`. Your location is found from nearby Wi-Fi networks; forecasts come from MET Norway. Temperatures are in °C unless you set `org.gnome.GWeather4 temperature-unit`.
 - **Screen Time** is recorded by the extension itself, from the moment it's installed: time in the focused app, not counting idle (2 minutes) or locked time. It stays on your computer.
@@ -213,6 +213,8 @@ GTK 3 and GTK 4 apps (Files, Text Editor, gedit, Settings, Quick Look) get the r
 Removes the extensions, the widgets' saved data, the clipboard history and the GTK styling, gives Super+V back to Notifications Super+Space back to layout switching, Super+H back to Minimize and Super+Q back to Dash to Dock, restores your previous Blur my Shell, Dash to Dock and desktop settings (cursor, font, sounds), removes the cursor and sound theme it installed, then asks you to log out and back in.
 
 ## Development
+
+The springs live in `extensions/macos-glass-shell@rikeshsharma/motion.js`. Extensions can't import each other, so after editing it run `tools/sync-motion.sh` to copy it to the others.
 
 The adaptive-contrast stylesheet is generated from the other three stylesheets. After editing the menu bar, glass shell or Control Center styles, run:
 

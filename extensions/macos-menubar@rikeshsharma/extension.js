@@ -14,6 +14,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import {ExtensionState} from 'resource:///org/gnome/shell/misc/extensionUtils.js';
 import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
 
 const LOGO = 'distributor-logo-symbolic';
@@ -70,8 +71,9 @@ function launch(ids, fallback) {
 // The logo's menu, laid out like the macOS Apple menu.
 const LogoMenuButton = GObject.registerClass(
 class LogoMenuButton extends PanelMenu.Button {
-    _init() {
+    _init(widgets) {
         super._init(0.0, 'macOS System Menu');
+        this._widgets = widgets;   // returns the widgets extension while it is on
         this.add_style_class_name('macos-logo-button');
         this._logo = new St.Icon({
             gicon: logoIcon(),
@@ -97,6 +99,9 @@ class LogoMenuButton extends PanelMenu.Button {
             run(() => launch(['org.gnome.Settings.desktop'], 'gnome-control-center')));
         this._store = this.menu.addAction('App Store…',
             run(() => launch(['snap-store_snap-store.desktop', 'org.gnome.Software.desktop'], null)));
+        // the way back to the widgets when none are left on the desktop
+        this._editWidgets = this.menu.addAction('Edit Widgets…',
+            run(() => this._widgets()?.openPreferences()));
         sep();
         this._forceQuit = this.menu.addAction('Force Quit', run(() => {
             // like macOS Force Quit: kill the app without asking it to save
@@ -128,6 +133,7 @@ class LogoMenuButton extends PanelMenu.Button {
         const appSys = Shell.AppSystem.get_default();
         this._store.visible = ['snap-store_snap-store.desktop', 'org.gnome.Software.desktop']
             .some(id => appSys.lookup_app(id));
+        this._editWidgets.visible = !!this._widgets();
         this._app = Main.overview.visible ? null : Shell.WindowTracker.get_default().focus_app;
         this._forceQuit.visible = this._forceSep.visible = !!this._app;
         if (this._app)
@@ -207,7 +213,11 @@ export default class MacMenuBar extends Extension {
         //    button; Activities stays on the Super key and the hot corner
         this._activities = panel.statusArea.activities;
         this._activities.container.hide();
-        this._logoMenu = new LogoMenuButton();
+        this._logoMenu = new LogoMenuButton(() => {
+            const uuid = this.uuid.replace('macos-menubar', 'macos-widgets');
+            const ext = Main.extensionManager.lookup(uuid);
+            return ext?.state === ExtensionState.ACTIVE ? ext.stateObj : null;
+        });
         panel.addToStatusArea('macos-logo-menu', this._logoMenu, 0, 'left');
         this._themeId = St.TextureCache.get_default().connect('icon-theme-changed', () => {
             if (this._logoMenu)

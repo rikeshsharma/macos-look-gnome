@@ -5,7 +5,8 @@
 Reads the menubar, glass-shell and controlcenter stylesheets and writes, for every rule
 that colours text/icons or fills on an adaptive surface, a variant scoped to
 .macos-on-light: white text -> black text, white fills -> black fills.
-Rules on accent-coloured fills (blue/red) keep their white text and are skipped.
+Rules on accent-coloured fills (blue/red) are repeated unchanged, so that they still win
+over the scoped variants of the plain state.
 Re-run after editing those stylesheets (writes the extension's stylesheet.css):
     python3 tools/gen-on-light-css.py   (from the repository root)
 """
@@ -51,8 +52,10 @@ def scope(sel):
     for i in range(len(parts) - 1, -1, -1):
         p = parts[i]
         for a in ANCHORS:
-            if a in p:
-                j = p.index(a) + len(a)
+            # the whole class name: .quick-settings, not .quick-settings-system-item
+            m = re.search(re.escape(a) + r'(?![\w-])', p)
+            if m:
+                j = m.end()
                 # insert the class before any pseudo-class of that compound
                 rest = p[j:]
                 k = rest.find(':')
@@ -95,10 +98,9 @@ for src in SOURCES:
     for sels, body in re.findall(r'([^{}]+)\{([^}]*)\}', css):
         decls = [d.strip() for d in body.split(';') if d.strip()]
         props = {d.split(':', 1)[0].strip(): d.split(':', 1)[1].strip() for d in decls if ':' in d}
-        # accent-coloured fill: white text stays correct
+        # accent-coloured fill: white text stays correct, repeat it as it is
         bg = ' '.join(v for k, v in props.items() if k in ('background', 'background-color'))
-        if 'accent' in bg or any(not is_neutral(t) for t in COLOR_TOKEN.findall(bg)):
-            continue
+        accent = 'accent' in bg or any(not is_neutral(t) for t in COLOR_TOKEN.findall(bg))
         scoped, surface = [], None
         for s in sels.split(','):
             s = ' '.join(s.split())
@@ -106,6 +108,11 @@ for src in SOURCES:
             if r:
                 scoped.append(r); surface = is_surface if surface is None else (surface and is_surface)
         if not scoped:
+            continue
+        if accent:
+            if not surface:
+                keep = [f'{k}: {v}' for k, v in props.items() if k in ('color', 'background', 'background-color')]
+                out.append(',\n'.join(scoped) + ' {\n  ' + ';\n  '.join(keep) + ';\n}')
             continue
         new = []
         for k, v in props.items():
