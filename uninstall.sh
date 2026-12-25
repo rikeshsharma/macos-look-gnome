@@ -59,10 +59,11 @@ fi
 dconf reset -f "$SPOT" 2>/dev/null || true
 
 # The shortcuts extension gives Super+H back to Minimize and Super+Q back to Dash to Dock.
-KEYS=/org/gnome/shell/extensions/macos-shortcuts/
+# The screenshots extension gives Super+Shift+3/4/5 back to Dash to Dock.
+for KEYS in /org/gnome/shell/extensions/macos-shortcuts/ /org/gnome/shell/extensions/macos-screenshots/; do
 taken=$(dconf read "${KEYS}taken" 2>/dev/null || true)
 if [ -n "$taken" ] && [ "$taken" != "'{}'" ]; then
-    echo "Giving back Super+H (Minimize) and Super+Q (Dash to Dock)"
+    echo "Giving back the shortcuts taken from Minimize and Dash to Dock"
     python3 -I - "$taken" <<'EOF'
 import json, sys
 from gi.repository import Gio, GLib
@@ -80,6 +81,8 @@ Gio.Settings.sync()
 EOF
 fi
 dconf reset -f "$KEYS" 2>/dev/null || true
+done
+dconf reset -f /org/gnome/shell/extensions/macos-hot-corners/ 2>/dev/null || true
 
 echo "Removing extensions"
 for uuid in "${UUIDS[@]}"; do rm -rf "${EXT_DIR:?}/$uuid"; echo "  $uuid"; done
@@ -109,7 +112,8 @@ python3 -I "$SRC/tools/apply-settings.py" revert "$BACKUP"
 
 echo "Removing the macOS cursor and sounds"
 DATA=${XDG_DATA_HOME:-$HOME/.local/share}
-rm -f "$DATA/applications/org.gnome.NautilusPreviewer.desktop" "$DATA/applications/macos-widgets-edit.desktop"
+rm -f "$DATA/applications/org.gnome.NautilusPreviewer.desktop" "$DATA/applications/macos-widgets-edit.desktop" \
+    "$DATA/applications/macos-hot-corners.desktop" "$DATA/applications/io.github.rikeshsharma.Markup.desktop"
 rm -rf "$DATA/sounds/macos-look"
 "$SRC/tools/install-cursor.sh" --remove
 

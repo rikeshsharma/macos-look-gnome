@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Hot Corners
+Comment=Choose what each corner of the screen does
+Keywords=corner;mission control;
+Icon=preferences-system
+Exec=gnome-extensions prefs macos-hot-corners@rikeshsharma
+Terminal=false
+Categories=Settings;

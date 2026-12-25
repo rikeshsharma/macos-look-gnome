@@ -10,6 +10,8 @@ import * as Motion from './motion.js';
 
 const MENU_SCALE = 0.88;
 const PRESSED = 0.95;
+const SLIDE_IN = {response: 0.42, damping: 0.9};
+const SLIDE_OUT = {response: 0.28, damping: 1};
 
 // Scale around the point of the menu nearest the middle of what opened it.
 function setPivot(box) {
@@ -30,6 +32,8 @@ function setPivot(box) {
     }
 }
 
+const slideWidth = box => box.get_preferred_width(-1)[1] + 24;
+
 export class PanelMotion {
     constructor() {
         this._buttons = new Map();   // St.Button -> signal ids
@@ -46,11 +50,23 @@ export class PanelMotion {
                 }
                 // Reopened while closing: carry on from where it is.
                 const turning = Motion.isMoving(this);
-                const [opacity, scale] = [this.opacity, this.scale_x];
+                const [opacity, scale, shift] = [this.opacity, this.scale_x, this.translation_x];
                 original.call(this, PopupAnimation.NONE, onComplete);
                 if (turning) {
                     this.opacity = opacity;
                     this.set_scale(scale, scale);
+                }
+                if (this._macosSlide && !Motion.reducedMotion()) {
+                    // Notification Center comes in from the edge of the screen
+                    if (turning) {
+                        this.translation_x = shift;
+                    } else {
+                        this.opacity = 0;
+                        this.translation_x = slideWidth(this);
+                    }
+                    Motion.spring(this, {opacity: 255, translation_x: 0, scale: 1}, SLIDE_IN);
+                    self._watchButtons(this);
+                    return;
                 }
                 Motion.popIn(this, MENU_SCALE);
                 setPivot(this);
@@ -72,9 +88,11 @@ export class PanelMotion {
                 this._muteInput = true;
                 this._muteKeys = true;
                 this.remove_all_transitions();
-                Motion.popOut(this, 0.94, {
-                    onDone: () => original.call(this, PopupAnimation.NONE, onComplete),
-                });
+                const onDone = () => original.call(this, PopupAnimation.NONE, onComplete);
+                if (this._macosSlide && !Motion.reducedMotion())
+                    Motion.spring(this, {opacity: 0, translation_x: slideWidth(this)}, {...SLIDE_OUT, onDone});
+                else
+                    Motion.popOut(this, 0.94, {onDone});
             });
     }
 

@@ -1,0 +1,13 @@
+/* the floating thumbnail: a thin white photo border and a soft shadow */
+#uiGroup .macos-shot {
+  padding: 3px;
+  border-radius: 9px;
+  background-color: rgba(250, 250, 252, 0.95);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.34);
+}
+#uiGroup .macos-shot-bar { spacing: 4px; margin-bottom: 6px; padding: 3px; border-radius: 999px; background-color: rgba(20, 20, 24, 0.72); }
+#uiGroup .macos-shot-button { padding: 6px; border-radius: 999px; color: #ffffff; }
+#uiGroup .macos-shot-button:hover, #uiGroup .macos-shot-button:focus { background-color: rgba(255, 255, 255, 0.22); }
+#uiGroup .macos-shot-button StIcon { icon-size: 14px; }
+/* picking a window */
+#uiGroup .macos-window-mark { background-color: st-transparentize(-st-accent-color, 0.65); border-radius: 12px; }

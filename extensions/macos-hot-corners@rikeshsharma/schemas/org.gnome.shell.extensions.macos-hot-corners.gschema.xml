@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <enum id="org.gnome.shell.extensions.macos-hot-corners.action">
+    <value nick="none" value="0"/>
+    <value nick="mission-control" value="1"/>
+    <value nick="launchpad" value="2"/>
+    <value nick="notification-center" value="3"/>
+    <value nick="control-center" value="4"/>
+    <value nick="desktop" value="5"/>
+    <value nick="spotlight" value="6"/>
+    <value nick="lock-screen" value="7"/>
+  </enum>
+  <schema id="org.gnome.shell.extensions.macos-hot-corners" path="/org/gnome/shell/extensions/macos-hot-corners/">
+    <key name="top-left" enum="org.gnome.shell.extensions.macos-hot-corners.action"><default>'none'</default></key>
+    <key name="top-right" enum="org.gnome.shell.extensions.macos-hot-corners.action"><default>'none'</default></key>
+    <key name="bottom-left" enum="org.gnome.shell.extensions.macos-hot-corners.action"><default>'none'</default></key>
+    <key name="bottom-right" enum="org.gnome.shell.extensions.macos-hot-corners.action"><default>'none'</default></key>
+  </schema>
+</schemalist>

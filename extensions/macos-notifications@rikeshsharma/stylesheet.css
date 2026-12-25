@@ -1,0 +1,33 @@
+/* macOS-style Notification Center: one 360px column. Colours and glass come from
+ * macos-glass-shell. */
+#uiGroup .macos-notification-center #calendarArea { padding: 0; spacing: 10px; }
+#uiGroup .macos-notification-center .message-list {
+  width: 344px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+#uiGroup .macos-notification-center .message-view { margin: 0; }
+#uiGroup .macos-notification-center .message-view .message { margin-bottom: 8px !important; }
+#uiGroup .macos-notification-center .message-list-controls { padding: 0; }
+#uiGroup .macos-notification-center .datemenu-calendar-column { width: 344px; margin: 0; padding: 0; spacing: 10px; }
+#uiGroup .macos-notification-center .calendar,
+#uiGroup .macos-notification-center .datemenu-today-button,
+#uiGroup .macos-notification-center .events-button,
+#uiGroup .macos-notification-center .world-clocks-button,
+#uiGroup .macos-notification-center .weather-button { margin: 0 !important; }
+#uiGroup .macos-notification-center .datemenu-displays-box { spacing: 10px; }
+
+/* nothing to show */
+#uiGroup .macos-notification-center .message-list-placeholder {
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 0;
+  spacing: 0;
+}
+
+/* banners: 360px, 8px from the edge */
+#uiGroup .macos-banners .notification-banner {
+  width: 344px;
+  margin: 8px;
+}

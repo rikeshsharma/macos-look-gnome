@@ -77,7 +77,10 @@ Twelve GNOME Shell extensions, plus matching GTK app styling, blur settings, a M
 | `macos-adaptive-contrast@rikeshsharma` | Text and icons go black on light backgrounds and white on dark ones, judged on what is really behind the bar, menus and banners; also switches desktop-icon label colours |
 | `macos-clipboard@rikeshsharma` | Clipboard history on Super+V: text, links and images, search, pin, preview; Enter or click pastes into the previous app. Stored only on your computer; password-manager copies are skipped |
 | `macos-minimize@rikeshsharma` | macOS minimize animation: Genie (default) or Scale, into the window's dock icon and back out; hold Shift while minimizing for slow motion |
+| `macos-hot-corners@rikeshsharma` | Hot corners: Mission Control, Launchpad, Notification Center, Control Center, Desktop, Spotlight or Lock Screen for each corner of the screen |
 | `macos-mission-control@rikeshsharma` | Mission Control and Launchpad: restyles the overview (windows over the dimmed wallpaper, an always-on Spaces bar, no window icons or search field) and the app grid (blurred wallpaper, zoom-in, small search field, Esc or click to close) |
+| `macos-notifications@rikeshsharma` | Notification Center as one column that slides in from the right edge, notifications grouped by app above the calendar; banners at the top right |
+| `macos-screenshots@rikeshsharma` | Super+Shift+3/4/5 screenshots with a floating thumbnail to mark up, drag into an app or delete; includes the Markup app |
 | `macos-shortcuts@rikeshsharma` | Cmd-style shortcuts on Super (quit, close, hide, hide others, full screen, lock) and a macOS-style Super+Tab app switcher: big icons, the selected app's name, Q quits and H hides while it's open |
 | `macos-sounds@rikeshsharma` | Trash sounds: a paper crumple when the Trash is emptied and a soft rustle when something is moved to it, from any app (Files on GNOME 50 plays none) |
 | `macos-spotlight@rikeshsharma` | Spotlight on Super+Space: a centered glass search bar with Top Hit, Calculator, Applications, System Settings, Documents & Folders and the other GNOME search providers; Enter opens, Ctrl+Enter shows a file in Files |
@@ -174,8 +177,20 @@ Super is in the same place as Cmd on a Mac keyboard, so the Mac shortcuts use it
 | Ctrl+Cmd+F | **Super+Ctrl+F** | Full screen on/off |
 | Ctrl+Cmd+Q | **Super+Ctrl+Q** | Lock the screen |
 | Cmd+Space | **Super+Space** | Spotlight |
+| Shift+Cmd+3 / 4 / 5 | **Super+Shift+3 / 4 / 5** | Screenshots, see below |
 
 - Super+H is GNOME's Minimize and Super+Q shows Dash to Dock's app numbers by default; the extension takes both while it's on and gives them back when it's turned off. Copy, paste and other in-app shortcuts stay on Ctrl.
+
+## Screenshots
+
+- **Super+Shift+3** captures the screen. **Super+Shift+4** lets you drag an area; press **Space** first to click a window instead; **Esc** cancels. **Super+Shift+5** opens the options, including screen recording.
+- Each screenshot is saved in `Pictures/Screenshots` and copied. A thumbnail floats at the bottom right for a few seconds: click it to open **Markup**, drag it onto a window to paste it there (a terminal gets the file's path), flick it right to put it away, or hover for **Show in Files** and **Delete**. The Print key shows it too.
+- **Markup**: pen (P), arrow (A), box (B), text (T), crop (C); Ctrl+Z undoes, Ctrl+C copies, Enter saves over the screenshot.
+- Super+Shift+3/4/5 open new windows of dock apps in Dash to Dock by default; the extension takes them while it's on and gives them back when it's turned off.
+
+## Hot corners
+
+Open **Hot Corners** from Spotlight or Launchpad and choose an action for each corner; all are off at first. **Desktop** minimizes every window, and brings them back the second time. Corners do nothing while you drag or over a full-screen window.
 
 ## Minimize effect
 
@@ -210,7 +225,7 @@ GTK 3 and GTK 4 apps (Files, Text Editor, gedit, Settings, Quick Look) get the r
 ./uninstall.sh
 ```
 
-Removes the extensions, the widgets' saved data, the clipboard history and the GTK styling, gives Super+V back to Notifications Super+Space back to layout switching, Super+H back to Minimize and Super+Q back to Dash to Dock, restores your previous Blur my Shell, Dash to Dock and desktop settings (cursor, font, sounds), removes the cursor and sound theme it installed, then asks you to log out and back in.
+Removes the extensions, the widgets' saved data, the clipboard history and the GTK styling, gives Super+V back to Notifications Super+Space back to layout switching, Super+H back to Minimize and Super+Q and Super+Shift+3/4/5 back to Dash to Dock, restores your previous Blur my Shell, Dash to Dock and desktop settings (cursor, font, sounds), removes the cursor and sound theme it installed, then asks you to log out and back in.
 
 ## Development
 

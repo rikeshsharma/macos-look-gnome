@@ -1,0 +1,15 @@
+{
+  "uuid": "macos-screenshots@rikeshsharma",
+  "name": "macOS-style Screenshots",
+  "description": "Super+Shift+3 captures the screen, Super+Shift+4 an area (Space: a window), Super+Shift+5 opens the options. A floating thumbnail can be marked up, dragged into an app or deleted.",
+  "shell-version": [
+    "50"
+  ],
+  "session-modes": [
+    "user",
+    "unlock-dialog"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.macos-screenshots",
+  "version": 1,
+  "url": "https://github.com/rikeshsharma/macos-look-gnome"
+}

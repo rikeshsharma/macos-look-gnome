@@ -1,0 +1,14 @@
+{
+  "uuid": "macos-hot-corners@rikeshsharma",
+  "name": "macOS-style Hot Corners",
+  "description": "An action for each corner of the screen: Mission Control, Launchpad, Notification Center, Desktop and more.",
+  "shell-version": [
+    "50"
+  ],
+  "session-modes": [
+    "user"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.macos-hot-corners",
+  "version": 1,
+  "url": "https://github.com/rikeshsharma/macos-look-gnome"
+}

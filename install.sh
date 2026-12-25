@@ -80,7 +80,9 @@ else
 fi
 
 mkdir -p "$DATA/applications"
-cp "$SRC/extras/applications/macos-widgets-edit.desktop" "$DATA/applications/"
+for f in macos-widgets-edit macos-hot-corners io.github.rikeshsharma.Markup; do
+    cp "$SRC/extras/applications/$f.desktop" "$DATA/applications/"
+done
 
 echo "Adding the macOS cursor and sounds"
 rm -rf "$DATA/sounds/macos-look"
@@ -117,6 +119,7 @@ Optional extras:
   - weather widget: turn on Location Services (Settings → Privacy & Security → Location)
 Super+V now opens the clipboard history; Notifications stay on Super+M.
 Super+Q/W/H now quit, close and hide like Cmd on a Mac (Minimize moves off Super+H).
+Super+Shift+3/4/5 take screenshots like Shift+Cmd+3/4/5; choose Hot Corners in Launchpad.
 Super+Space now opens Spotlight; switch keyboard layouts from the top bar or the XF86Keyboard key.
 Undo everything with ./uninstall.sh
 EOF

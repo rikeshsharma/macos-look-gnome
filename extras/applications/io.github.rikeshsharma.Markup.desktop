@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Markup
+Comment=Draw on a screenshot
+Keywords=screenshot;annotate;arrow;crop;
+Icon=org.gnome.TextEditor
+Exec=sh -c "exec gjs -m \\"\\$HOME/.local/share/gnome-shell/extensions/macos-screenshots@rikeshsharma/markup.js\\" \\"\\$1\\"" sh %f
+MimeType=image/png;
+NoDisplay=true
+Terminal=false
+Categories=Graphics;

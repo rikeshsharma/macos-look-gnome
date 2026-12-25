@@ -321,8 +321,13 @@ export default class MacAdaptiveContrast extends Extension {
 
     _samplePopup(target, area) {
         this._decide(target, () => {
-            const [x, y] = area.get_transformed_position();
+            let [x, y] = area.get_transformed_position();
             const [w, h] = area.get_transformed_size();
+            // where it will rest, not where its slide-in starts
+            for (let a = area; a; a = a.get_parent()) {
+                x -= a.translation_x;
+                y -= a.translation_y;
+            }
             return [x, y, w, h];
         });
     }

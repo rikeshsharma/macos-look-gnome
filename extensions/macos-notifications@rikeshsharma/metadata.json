@@ -1,0 +1,10 @@
+{
+  "uuid": "macos-notifications@rikeshsharma",
+  "name": "macOS-style Notification Center",
+  "description": "Notification Center as one column that slides in from the right edge, and banners at the top right.",
+  "shell-version": [
+    "50"
+  ],
+  "version": 1,
+  "url": "https://github.com/rikeshsharma/macos-look-gnome"
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.macos-screenshots" path="/org/gnome/shell/extensions/macos-screenshots/">
+    <key name="shot-screen" type="as">
+      <default><![CDATA[['<Shift><Super>3']]]></default>
+      <summary>Capture the whole screen (Shift+Cmd+3)</summary>
+    </key>
+    <key name="shot-area" type="as">
+      <default><![CDATA[['<Shift><Super>4']]]></default>
+      <summary>Capture an area, or a window after Space (Shift+Cmd+4)</summary>
+    </key>
+    <key name="shot-options" type="as">
+      <default><![CDATA[['<Shift><Super>5']]]></default>
+      <summary>Open the screenshot and recording options (Shift+Cmd+5)</summary>
+    </key>
+    <key name="taken" type="s">
+      <default>'{}'</default>
+      <summary>Shortcuts taken from Dash to Dock, as JSON {"schema key": [accels]}; given back on disable</summary>
+    </key>
+  </schema>
+</schemalist>
