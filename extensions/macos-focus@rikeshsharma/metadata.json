@@ -1,0 +1,15 @@
+{
+  "uuid": "macos-focus@rikeshsharma",
+  "name": "macOS-style Focus",
+  "description": "Focus modes in Control Center: Do Not Disturb, Work and Sleep change notifications, widgets, appearance and Night Light together, by hand or on a schedule.",
+  "shell-version": [
+    "50"
+  ],
+  "session-modes": [
+    "user",
+    "unlock-dialog"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.macos-focus",
+  "version": 1,
+  "url": "https://github.com/rikeshsharma/macos-look-gnome"
+}

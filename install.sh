@@ -80,7 +80,7 @@ else
 fi
 
 mkdir -p "$DATA/applications"
-for f in macos-widgets-edit macos-hot-corners io.github.rikeshsharma.Markup; do
+for f in macos-widgets-edit macos-hot-corners macos-focus io.github.rikeshsharma.Markup; do
     cp "$SRC/extras/applications/$f.desktop" "$DATA/applications/"
 done
 

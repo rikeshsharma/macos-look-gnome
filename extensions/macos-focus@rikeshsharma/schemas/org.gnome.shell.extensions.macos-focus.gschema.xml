@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.macos-focus" path="/org/gnome/shell/extensions/macos-focus/">
+    <key name="active" type="s">
+      <default>''</default>
+      <summary>The mode that is on, or empty</summary>
+    </key>
+    <key name="last" type="s">
+      <default>'dnd'</default>
+      <summary>The mode a click on the tile turns on</summary>
+    </key>
+    <key name="until" type="d">
+      <default>0</default>
+      <summary>When the mode ends by itself (Unix time), or 0</summary>
+    </key>
+    <key name="by-schedule" type="b">
+      <default>false</default>
+      <summary>Whether its schedule turned it on</summary>
+    </key>
+    <key name="inside" type="as">
+      <default>[]</default>
+      <summary>Modes whose scheduled hours we are in</summary>
+    </key>
+    <key name="saved" type="s">
+      <default>''</default>
+      <summary>How things were before the mode, as JSON</summary>
+    </key>
+    <key name="dnd-appearance" type="s">
+      <choices><choice value="keep"/><choice value="light"/><choice value="dark"/></choices>
+      <default>'keep'</default>
+      <summary>Appearance</summary>
+    </key>
+    <key name="dnd-night-light" type="b">
+      <default>false</default>
+      <summary>Turn on Night Light</summary>
+    </key>
+    <key name="dnd-hide-widgets" type="b">
+      <default>false</default>
+      <summary>Hide the desktop widgets</summary>
+    </key>
+    <key name="dnd-allow" type="as">
+      <default>[]</default>
+      <summary>Apps whose banners still show</summary>
+    </key>
+    <key name="dnd-schedule" type="b">
+      <default>false</default>
+      <summary>Turn on by itself</summary>
+    </key>
+    <key name="dnd-from" type="i">
+      <default>540</default>
+      <summary>Start, in minutes after midnight</summary>
+    </key>
+    <key name="dnd-to" type="i">
+      <default>1020</default>
+      <summary>End, in minutes after midnight</summary>
+    </key>
+    <key name="dnd-weekdays" type="b">
+      <default>false</default>
+      <summary>Monday to Friday only</summary>
+    </key>
+    <key name="work-appearance" type="s">
+      <choices><choice value="keep"/><choice value="light"/><choice value="dark"/></choices>
+      <default>'keep'</default>
+      <summary>Appearance</summary>
+    </key>
+    <key name="work-night-light" type="b">
+      <default>false</default>
+      <summary>Turn on Night Light</summary>
+    </key>
+    <key name="work-hide-widgets" type="b">
+      <default>true</default>
+      <summary>Hide the desktop widgets</summary>
+    </key>
+    <key name="work-allow" type="as">
+      <default>[]</default>
+      <summary>Apps whose banners still show</summary>
+    </key>
+    <key name="work-schedule" type="b">
+      <default>false</default>
+      <summary>Turn on by itself</summary>
+    </key>
+    <key name="work-from" type="i">
+      <default>540</default>
+      <summary>Start, in minutes after midnight</summary>
+    </key>
+    <key name="work-to" type="i">
+      <default>1080</default>
+      <summary>End, in minutes after midnight</summary>
+    </key>
+    <key name="work-weekdays" type="b">
+      <default>true</default>
+      <summary>Monday to Friday only</summary>
+    </key>
+    <key name="sleep-appearance" type="s">
+      <choices><choice value="keep"/><choice value="light"/><choice value="dark"/></choices>
+      <default>'dark'</default>
+      <summary>Appearance</summary>
+    </key>
+    <key name="sleep-night-light" type="b">
+      <default>true</default>
+      <summary>Turn on Night Light</summary>
+    </key>
+    <key name="sleep-hide-widgets" type="b">
+      <default>true</default>
+      <summary>Hide the desktop widgets</summary>
+    </key>
+    <key name="sleep-allow" type="as">
+      <default>[]</default>
+      <summary>Apps whose banners still show</summary>
+    </key>
+    <key name="sleep-schedule" type="b">
+      <default>false</default>
+      <summary>Turn on by itself</summary>
+    </key>
+    <key name="sleep-from" type="i">
+      <default>1380</default>
+      <summary>Start, in minutes after midnight</summary>
+    </key>
+    <key name="sleep-to" type="i">
+      <default>420</default>
+      <summary>End, in minutes after midnight</summary>
+    </key>
+    <key name="sleep-weekdays" type="b">
+      <default>false</default>
+      <summary>Monday to Friday only</summary>
+    </key>
+  </schema>
+</schemalist>

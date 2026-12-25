@@ -2,7 +2,7 @@
 // Things Spotlight can do, not just find:
 //   dark mode · light mode · wifi off · bluetooth on · do not disturb · night light
 //   airplane mode · volume 40 · mute · brightness 70 · power saver
-//   timer 10m tea · quit chrome · hide chrome · empty trash
+//   work focus · focus off · timer 10m tea · quit chrome · hide chrome · empty trash
 // Each match is a row like any other result. `strong` ones were clearly meant as a
 // command and become the Top Hit; the others are listed below the applications.
 import Gio from 'gi://Gio';
@@ -77,7 +77,7 @@ const SWITCHES = [
         },
     },
     {
-        name: 'Do Not Disturb', words: 'do not disturb dnd silence notifications focus', exact: ['dnd', 'do not disturb'],
+        name: 'Do Not Disturb', words: 'do not disturb dnd silence notifications', exact: ['dnd', 'do not disturb'],
         icon: 'notifications-disabled-symbolic', offIcon: 'notifications-symbolic',
         ...flag('org.gnome.desktop.notifications', 'show-banners', true),
     },
@@ -261,6 +261,40 @@ function timer(text, timers) {
         () => timers.start(parsed.seconds, parsed.label), true), ...running];
 }
 
+// Focus modes, when the macos-focus extension is there
+function focus(text) {
+    const uuid = Main.extensionManager.getUuids().find(u => u.startsWith('macos-focus@'));
+    const modes = Main.extensionManager.lookup(uuid)?.stateObj;
+    if (!modes?.gicon || !modes.setMode)
+        return [];
+    const icon = id => size => new St.Icon({
+        gicon: modes.gicon(id), icon_size: Math.round(size * 0.55),
+        style_class: 'macos-spotlight-action-icon', width: size, height: size,
+    });
+    const rows = [];
+    for (const [id, name, word] of [['work', 'Work Focus', 'work'], ['sleep', 'Sleep Focus', 'sleep'],
+        ['dnd', 'Do Not Disturb', null]]) {
+        const on = modes.mode === id;
+        // "sleep" alone may well mean the computer: then this is only one of the results
+        const m = new RegExp(word ? `^(?:${word}(?: (?:focus|mode))?|focus(?: ${word})?)( on| off)?$` : '^focus( on| off)?$').exec(text);
+        if (!m)
+            continue;
+        const want = m[1] ? m[1] === ' on' : !on;
+        if (!want && !on)
+            continue;
+        const strong = text.includes(word) && /focus|mode/.test(text) || on && text.startsWith('focus');
+        rows.push({
+            ...item(`focus:${id}`, `Turn ${name} ${want ? 'On' : 'Off'}`, on ? 'Now on' : '', '',
+                () => {
+                    modes.setMode(want ? id : null);
+                    Main.osdWindowManager.showAll(modes.gicon(id), `${name} ${want ? 'On' : 'Off'}`, null, null);
+                }, strong),
+            icon: icon(id),
+        });
+    }
+    return rows;
+}
+
 function trash(words) {
     if (words[0] !== 'empty' || !'trash'.startsWith(words[1] ?? '') || words.length > 2)
         return [];
@@ -287,7 +321,7 @@ export function findActions(input, timers) {
     const rows = [];
     for (const find of [
         () => timer(raw.replace(/^timers?/i, s => s.toLowerCase()), timers),
-        () => apps(text), () => levels(text), () => trash(words), () => switches(words), () => power(words),
+        () => apps(text), () => levels(text), () => trash(words), () => focus(text), () => switches(words), () => power(words),
     ]) {
         try {
             rows.push(...find());

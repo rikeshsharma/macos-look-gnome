@@ -129,7 +129,7 @@ export default class MacosWidgetsExtension extends Extension {
             [global.display, global.display.connect('restacked', () => this._restack())],
             [global.window_group, global.window_group.connect('child-added', (_g, actor) => this._onWindowAdded(actor))],
             [Main.overview, Main.overview.connect('showing', () => this._layer.hide())],
-            [Main.overview, Main.overview.connect('hidden', () => this._layer.show())],
+            [Main.overview, Main.overview.connect('hidden', () => (this._layer.visible = !this._hidden))],
         ];
         if (Main.overview.visible)
             this._layer.hide();
@@ -140,6 +140,21 @@ export default class MacosWidgetsExtension extends Extension {
         const file = Gio.File.new_for_path(GLib.build_filenamev([stateDir(), REMOVED_FILE]));
         this._fileMonitor = file.monitor_file(Gio.FileMonitorFlags.WATCH_MOVES, null);
         this._fileMonitor.connect('changed', () => this._queueSync());
+    }
+
+    // A Focus mode (macos-focus) can clear the desktop: all widgets fade out together,
+    // but they keep running and stay where they are.
+    setHidden(hidden) {
+        if (hidden === Boolean(this._hidden) || !this._layer)
+            return;
+        this._hidden = hidden;
+        if (hidden) {
+            this._cancelPress();
+            Motion.spring(this._layer, {opacity: 0}, {response: 0.35, damping: 1, onDone: () => this._layer?.hide()});
+        } else {
+            this._layer.visible = !Main.overview.visible;
+            Motion.spring(this._layer, {opacity: 255}, {response: 0.35, damping: 1});
+        }
     }
 
     // ---------- adding and removing ----------
@@ -653,6 +668,8 @@ export default class MacosWidgetsExtension extends Extension {
     }
 
     disable() {
+        Motion.stop(this._layer);
+        this._hidden = false;
         this._cancelPress();
         this._fileMonitor?.cancel();
         this._fileMonitor = null;

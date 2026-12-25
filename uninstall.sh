@@ -83,6 +83,11 @@ fi
 dconf reset -f "$KEYS" 2>/dev/null || true
 done
 dconf reset -f /org/gnome/shell/extensions/macos-hot-corners/ 2>/dev/null || true
+# End a Focus mode that is still on, so notifications come back.
+if [ -n "$(dconf read /org/gnome/shell/extensions/macos-focus/active 2>/dev/null | tr -d "'")" ]; then
+    gsettings set org.gnome.desktop.notifications show-banners true
+fi
+dconf reset -f /org/gnome/shell/extensions/macos-focus/ 2>/dev/null || true
 
 echo "Removing extensions"
 for uuid in "${UUIDS[@]}"; do rm -rf "${EXT_DIR:?}/$uuid"; echo "  $uuid"; done
@@ -113,7 +118,7 @@ python3 -I "$SRC/tools/apply-settings.py" revert "$BACKUP"
 echo "Removing the macOS cursor and sounds"
 DATA=${XDG_DATA_HOME:-$HOME/.local/share}
 rm -f "$DATA/applications/org.gnome.NautilusPreviewer.desktop" "$DATA/applications/macos-widgets-edit.desktop" \
-    "$DATA/applications/macos-hot-corners.desktop" "$DATA/applications/io.github.rikeshsharma.Markup.desktop"
+    "$DATA/applications/macos-hot-corners.desktop" "$DATA/applications/macos-focus.desktop" "$DATA/applications/io.github.rikeshsharma.Markup.desktop"
 rm -rf "$DATA/sounds/macos-look"
 "$SRC/tools/install-cursor.sh" --remove
 

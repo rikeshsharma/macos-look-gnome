@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Focus
+Comment=Choose what Do Not Disturb, Work and Sleep change
+Keywords=focus;do not disturb;work;sleep;notifications;schedule;
+Icon=preferences-system
+Exec=gnome-extensions prefs macos-focus@rikeshsharma
+Terminal=false
+Categories=Settings;

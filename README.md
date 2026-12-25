@@ -71,6 +71,7 @@ Twelve GNOME Shell extensions, plus matching GTK app styling, blur settings, a M
 | Extension | What it does |
 |---|---|
 | `macos-menubar@rikeshsharma` | Clear top bar: distro logo (opens a system menu like the Apple menu: About, System Settings, App Store, Force Quit, Sleep, Restart, Shut Down, Lock Screen, Log Out) and the focused app's name in bold on the left, status icons and the date and time on the right |
+| `macos-focus@rikeshsharma` | Focus modes in Control Center: Do Not Disturb, Work and Sleep change notifications, widgets, appearance and Night Light together, by hand or on a schedule |
 | `macos-glass-shell@rikeshsharma` | Glass menus, Notification Center, banners, volume/brightness OSD, app switcher, dialogs, overview and dock |
 | `macos-controlcenter@rikeshsharma` | Quick Settings restyled like the macOS Control Center: rounded tiles, round toggles, wide white sliders |
 | `macos-lockscreen@rikeshsharma` | Lock and login screen: date and large clock at the top, avatar, name and password field at the bottom, sharp wallpaper |
@@ -190,6 +191,7 @@ Spotlight (Super+Space) also does things. Type a command and press Enter:
 |---|---|
 | `dark mode`, `light mode` | Changes the appearance |
 | `wifi off`, `bluetooth on`, `airplane mode`, `night light`, `dnd` | Turns it on or off; without *on* or *off* it switches |
+| `work focus`, `sleep focus`, `focus off` | Starts or ends a Focus mode |
 | `volume 40`, `mute`, `unmute`, `brightness 70` | Sets the level |
 | `power saver`, `balanced`, `performance` | Changes the power mode |
 | `timer 10m tea`, `timer 1h 30m`, `timer 1:30` | Starts a timer; it counts down in the top bar, where you can cancel it |
@@ -197,6 +199,18 @@ Spotlight (Super+Space) also does things. Type a command and press Enter:
 | `empty trash` | Empties the Trash, after asking |
 
 Timers are remembered when you lock, sleep or log out. One that ended meanwhile tells you when you are back.
+
+## Focus
+
+Focus takes the place of Do Not Disturb in Control Center. Click the tile to turn the last mode on or off; its arrow opens the list, where you can also pick *For 1 Hour*, *Until This Evening* or *Until Tomorrow*.
+
+| Mode | At first it |
+|---|---|
+| Do Not Disturb | Silences notifications |
+| Work | Also hides the desktop widgets |
+| Sleep | Also hides the widgets, turns on Night Light and goes dark |
+
+Open **Focus** from Spotlight or Launchpad to change what each mode does, choose apps that may still interrupt you, or give a mode a schedule. When a mode ends, everything goes back to how it was, except what you changed yourself meanwhile. Silenced notifications wait in Notification Center. A schedule only acts at its start and end: turn a mode off early and it stays off until next time.
 
 ## Dock previews
 
